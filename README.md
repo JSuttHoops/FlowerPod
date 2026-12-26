@@ -2,7 +2,7 @@
 
 FlowerPod is a podcast player for VioletOS, written in Rust. Follow shows, build a queue and download episodes for offline listening. Your library stays on the phone. You don't need an account, API key or FlowerPod server.
 
-[![FlowerPod on three Moto G Play 2024 mockups. Home lists new episodes, the player shows Upgrade, and the queue starts with Acquired.](docs/media/listening.png)](docs/media/listening.png)
+[![FlowerPod on three Moto G Play 2024 mockups showing new episodes, the full-screen player and the queue.](docs/media/listening.png)](docs/media/listening.png)
 
 *The Rust app rendered these screens with real podcast artwork and example listening positions. We've tested FlowerPod in the ARM64 VioletOS emulator on Windows. Sound quality, screen lock and battery use still need handset tests.*
 
@@ -14,13 +14,13 @@ FlowerPod is a podcast player for VioletOS, written in Rust. Follow shows, build
 
 <p align="center">
   <a href="docs/media/intro.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/welcome.png"><img src="docs/media/intro.gif" width="32%" alt="Six podcast covers orbit the FlowerPod logo. Choose Tech and Business to find shows."></picture></a>
-  <a href="docs/media/navigate.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/chapters.png"><img src="docs/media/navigate.gif" width="32%" alt="Open the Acquired chapters panel and jump to Creating the Secret Formula at 16:40."></picture></a>
-  <a href="docs/media/download.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/efficiency.png"><img src="docs/media/download.gif" width="32%" alt="Compare the space needed for Original, Balanced and Efficiency before downloading Upgrade."></picture></a>
+  <a href="docs/media/navigate.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/chapters.png"><img src="docs/media/navigate.gif" width="32%" alt="Open the chapters panel and jump to a chapter at 16:40."></picture></a>
+  <a href="docs/media/download.gif"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/media/efficiency.png"><img src="docs/media/download.gif" width="32%" alt="Compare storage estimates for Original, Balanced and Efficiency before downloading an episode."></picture></a>
 </p>
 
 Still images of the [welcome screen](docs/media/welcome.png), [chapters](docs/media/chapters.png) and [download options](docs/media/efficiency.png).
 
-1. **Choose shows.** Pick topics to see suggestions, or skip straight to Home. Follow *Upgrade*, *Connected*, *Cortex*, *Acquired* or any other show you like. In **Library → Settings**, choose **Replay introduction** to see the tour again or **Reduce motion** to keep the covers and flower still.
+1. **Choose shows.** Pick topics to see suggestions and follow the shows you like, or skip straight to Home. In **Library → Settings**, choose **Replay introduction** to see the tour again or **Reduce motion** to keep the covers and flower still.
 2. **Find a podcast.** Tap the magnifying glass to search [Apple Podcasts](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/Searching.html) or use **Add RSS feed** to enter a feed URL. Open a show to search its archive, filter by season or browse the publisher's other shows.
 3. **Build your queue.** Tap the queue button to add an episode. Press and hold a row for **Play next**, **Save** and more. Drag the handles in Queue to reorder episodes. You can turn on automatic queueing for individual shows.
 4. **Play an episode.** Tap the mini player for full artwork, speed controls, 15-second rewind, 30-second skip, bookmarks and sleep timers. The lower panel holds chapters, notes and the queue. If the publisher provides a transcript, search it or tap a timed line to jump there.

@@ -122,14 +122,15 @@ pub fn draw(p: &mut Paint, a: &mut App) {
     let has = e.chapters.iter().any(|c| !c.hidden);
     let tab = if has { Sheet::Chapters } else { Sheet::Notes };
     let boxr = rect(24, 1395, 672, 140);
+    let cy = (boxr.y0 + boxr.y1) / 2;
     p.c.round_rect_alpha(boxr, 29., 0xffa7a4b3, 0.27);
     p.c.round_rect_alpha(boxr.inset(2), 27., 0xff212326, 0.92);
     let mut lx = 124;
     if let Some(ch) = marker.filter(|ch| !ch.art.is_empty()) {
-        p.cover(&mut a.art, &ch.art, &ch.title, 44, 1414, 100, 16);
+        p.cover(&mut a.art, &ch.art, &ch.title, 44, cy - 50, 100, 16);
         lx = 166;
     } else {
-        p.icon(if has { I::Bars } else { I::Text }, 76, 1465, 45, LILAC)
+        p.icon(if has { I::Bars } else { I::Text }, 76, cy, 45, LILAC)
     }
     let caption = if let Some(i) = level {
         let index = e.chapters[..=i].iter().filter(|c| !c.hidden).count();
@@ -144,25 +145,41 @@ pub fn draw(p: &mut Paint, a: &mut App) {
     } else {
         "Episode".to_owned()
     };
-    p.text(&caption, lx, 1453, 27, REG, SOFT);
     let name = marker
-        .map(|c| c.title.as_str())
+        .map(|c| c.title.trim())
         .filter(|s| !s.is_empty())
         .unwrap_or(if has {
             "All chapters"
         } else {
             "Notes and queue"
         });
-    let lines = p.wrap(name, 596 - lx, 29, BOLD, 2);
-    if lines.len() > 1 {
-        for (i, line) in lines.iter().enumerate() {
-            p.text(line, lx, 1485 + 33 * i as i32, 29, BOLD, INK)
-        }
-    } else {
-        p.label(name, lx, 1503, 592 - lx, 33, BOLD, INK);
-    }
-    p.icon(I::Next, 645, 1463, 31, INK);
+    chapter_summary(p, &caption, name, lx, cy);
+    p.icon(I::Next, 645, cy, 31, INK);
     p.hit(boxr, A::Go(P::Sheet(tab)));
+}
+
+fn chapter_summary(p: &mut Paint, caption: &str, title: &str, x: i32, cy: i32) {
+    let width = 596 - x;
+    let lines = p.wrap(title, width, 29, BOLD, 2);
+    let Some(first) = lines.first() else { return };
+    let size = if lines.len() == 1 && p.width(first, 33, BOLD) <= width {
+        33
+    } else {
+        29
+    };
+
+    // Center the visible text as one block, including the descenders on the last line.
+    let (top, bottom) = p.ink_y(caption, 27, REG);
+    let (first_top, mut last_bottom) = p.ink_y(first, size, BOLD);
+    if let Some(second) = lines.get(1) {
+        last_bottom = 35 + p.ink_y(second, size, BOLD).1;
+    }
+    let title_base = bottom + 9 - first_top;
+    let base = cy - (top + title_base + last_bottom) / 2;
+    p.text(caption, x, base, 27, REG, SOFT);
+    for (i, line) in lines.iter().enumerate() {
+        p.text(line, x, base + title_base + i as i32 * 35, size, BOLD, INK);
+    }
 }
 
 fn scrub(p: &mut Paint, e: &Episode, pos: u64, dur: u64, y: i32) {
@@ -598,5 +615,43 @@ fn reader(p: &mut Paint, a: &mut App, k: Key) {
             ("Follow audio", A::TrackText)
         };
         p.pill(Rect::new(125, 1420, 595, 1516), label, true, action);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn chapter_caption_and_title_share_the_card_center() {
+        let mut p = Paint::new();
+        for x in [124, 166] {
+            // Leading icon or chapter artwork.
+            for (caption, title, rows) in [
+                ("Episode", "Notes and queue", 2),
+                ("Checking chapters…", "Notes and queue", 2),
+                ("Chapter 1 of 5", "Opening", 2),
+                ("Chapter 3 of 22", "Patent Medicines & the Birth of an Industry", 3),
+                ("Chapter 11 of 28", "Éléphants, typography and the history of publishing in a very long chapter title", 3),
+            ] {
+                p.clear();
+                chapter_summary(&mut p, caption, title, x, 1465);
+                let mut bands: Vec<(i32, i32)> = Vec::new();
+                for (y, row) in p.c.px.as_chunks::<{ W as usize }>().0.iter().enumerate() {
+                    if row.iter().all(|&c| c == BG) { continue }
+                    assert!(row[..x as usize].iter().chain(&row[598..]).all(|&c| c == BG));
+                    let y = y as i32;
+                    match bands.last_mut() {
+                        // Accent marks can sit one blank scanline above a capital.
+                        Some((_, end)) if y <= *end + 1 => *end = y + 1,
+                        _ => bands.push((y, y + 1)),
+                    }
+                }
+                assert_eq!(bands.len(), rows, "{title}: {bands:?}");
+                let above = bands[0].0 - 1395;
+                let below = 1535 - bands.last().unwrap().1;
+                assert!(above >= 16 && (above - below).abs() <= 2, "{title}: {bands:?}");
+            }
+        }
     }
 }

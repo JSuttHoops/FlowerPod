@@ -136,6 +136,20 @@ impl Paint {
             .sum::<f32>()
             .ceil() as i32
     }
+    /// Visible top and bottom relative to the baseline, excluding whitespace.
+    pub fn ink_y(&self, s: &str, sz: i32, font: usize) -> (i32, i32) {
+        s.chars()
+            .filter(|c| !c.is_whitespace())
+            .map(|ch| {
+                let m = self
+                    .glyphs
+                    .get(&(font, sz, ch))
+                    .map_or_else(|| self.fonts[font].metrics(ch, sz as f32), |(m, _)| *m);
+                (-m.ymin - m.height as i32, -m.ymin)
+            })
+            .reduce(|(top, bottom), (t, b)| (top.min(t), bottom.max(b)))
+            .unwrap_or_default()
+    }
     pub fn text(&mut self, s: &str, x: i32, baseline: i32, sz: i32, font: usize, col: u32) {
         let clip = self.c.clip();
         if baseline + sz / 2 < clip.y0 || baseline - sz > clip.y1 {
