@@ -57,16 +57,7 @@ pub enum I {
     Arrow,
 }
 pub fn flower(c: &mut Canvas, x: i32, y: i32, size: i32, col: u32) {
-    for j in 0..6 {
-        let theta = j as f32 * std::f32::consts::PI / 3. - std::f32::consts::FRAC_PI_2;
-        c.circle(
-            x as f32 + theta.cos() * size as f32 * 0.342,
-            y as f32 + theta.sin() * size as f32 * 0.342,
-            size as f32 * 0.142,
-            col,
-        );
-    }
-    c.circle(x as f32, y as f32, size as f32 * 0.117, col);
+    crate::bloom::Bloom::at(None).mark(c, x, y, size, col)
 }
 pub struct Paint {
     pub c: Canvas,

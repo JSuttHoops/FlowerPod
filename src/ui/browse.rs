@@ -1,39 +1,53 @@
 use super::*;
+use crate::bloom::{Bloom, CENTER};
+pub(super) fn welcome_art(p: &mut Paint, a: &mut App) {
+    let frame = Bloom::at(a.animate_welcome().then(|| a.now.saturating_sub(a.changed)));
+    p.c.gradient(rect(0, 0, W, 900), 0xff272033, BG);
+    let (x, y) = CENTER;
+    // An understated guide behind the covers keeps the orbit legible.
+    for n in 0..132 {
+        let (s, c) = (std::f32::consts::TAU * n as f32 / 132.).sin_cos();
+        p.c.circle(x as f32 + 258. * c, y as f32 + 250. * s, 1.55, 0xff504358)
+    }
+    frame.mark(&mut p.c, x, y, 263, LILAC);
+    for (i, &index) in [0, 2, 4, 1, 3, 5].iter().enumerate() {
+        let Some(item) = a.picks.get(index) else {
+            continue;
+        };
+        let r = frame.cover(i);
+        let radius = r.width() / 5;
+        let band = r.inset(-3);
+        p.c.round_rect_alpha(
+            rect(
+                band.x0 - 3,
+                band.y0 + 3,
+                band.width() + 6,
+                band.height() + 4,
+            ),
+            (radius + 6) as f32,
+            0xff090710,
+            0.36,
+        );
+        p.round(band, radius + 3, 0xff473c53);
+        if let Some(img) = a.art.starter(&item.art) {
+            img.draw(&mut p.c, r, radius)
+        } else {
+            p.placeholder(r, radius, &item.title)
+        }
+    }
+    if a.lib.onboarded {
+        if p.pressed == Some(A::Back) {
+            p.disk(648, 128, 35, FLOAT);
+        }
+        p.icon(I::Close, 648, 128, 36, SOFT);
+    }
+}
 pub fn tour(p: &mut Paint, a: &mut App) {
     let welcome = a.page() == P::Welcome;
     if welcome {
-        p.c.gradient(rect(0, 0, W, 900), 0xff282134, BG);
-        let progress = if p.moving {
-            (p.now.saturating_sub(a.changed) as f32 / 780.).min(1.)
-        } else {
-            1.
-        };
-        let t = 1. - (1. - progress).powi(3);
-        for ring in 0..4 {
-            let rad = 120. + ring as f32 * 49.;
-            let col = mix(BG, LILAC, 0.18 - ring as f32 * 0.035);
-            for n in 0..72 {
-                let angle = std::f32::consts::TAU * n as f32 / 72. + t * 0.72;
-                let r = rad * (0.9 + 0.1 * (6. * angle).cos()) * (0.73 + 0.27 * t);
-                p.c.circle(360. + r * angle.cos(), 467. + r * angle.sin(), 3.5, col);
-            }
-        }
-        for (i, index) in [0, 2, 4, 1, 3, 5].iter().enumerate() {
-            let Some(img) = a.picks.get(*index).and_then(|p| a.art.starter(&p.art)) else {
-                continue;
-            };
-            let angle = i as f32 * std::f32::consts::PI / 3. - std::f32::consts::FRAC_PI_2
-                + (t - 1.) * 0.55;
-            let x = 360 + (angle.cos() * (135. + 110. * t)) as i32;
-            let y = 466 + (angle.sin() * (135. + 110. * t)) as i32;
-            let d = (96. + 40. * t) as i32;
-            let frame = rect(x - d / 2, y - d / 2, d, d);
-            p.round(frame.inset(-4), 29, 0xff3d3547);
-            img.draw(&mut p.c, frame, 25);
-        }
-        p.icon(I::Flower, 360, 466, (112. + 60. * t) as i32, LILAC);
+        welcome_art(p, a);
         if a.lib.onboarded {
-            p.tool(I::Close, 648, 128, 36, SOFT, A::Back)
+            p.hit(rect(608, 88, 80, 80), A::Back);
         }
         p.center("FlowerPod", 360, 861, 82, BOLD, INK);
         p.center("Follow your favorite shows.", 360, 965, 36, MED, SOFT);

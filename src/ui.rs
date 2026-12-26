@@ -14,6 +14,14 @@ mod library;
 mod player;
 mod quality;
 
+/// Pure idle animation. Preserve the controls, glyphs and hit areas below it.
+pub fn orbit_frame(p: &mut Paint, a: &mut App) -> crate::canvas::Rect {
+    let area = rect(0, 84, W, 705);
+    p.c.set_clip(area);
+    browse::welcome_art(p, a);
+    p.c.reset_clip();
+    area
+}
 pub fn draw(p: &mut Paint, a: &mut App) {
     p.now = a.now;
     p.moving = !a.lib.reduced_motion;

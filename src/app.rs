@@ -345,6 +345,12 @@ impl App {
     pub fn page(&self) -> Page {
         self.nav.page
     }
+    pub fn animate_welcome(&self) -> bool {
+        self.page() == Page::Welcome
+            && !self.lib.reduced_motion
+            && !self.blocked
+            && self.first_error.is_none()
+    }
     pub fn notice(&mut self, msg: impl Into<String>) {
         self.toast = msg.into();
         self.toast_until = self.now + 3100;

@@ -23,6 +23,7 @@ use violet::canvas;
 mod canvas;
 mod app;
 mod art;
+mod bloom;
 #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
 mod device;
 mod gesture;
@@ -32,6 +33,7 @@ mod paint;
 mod preview;
 #[cfg(test)]
 mod tests;
+mod transition;
 mod ui;
 #[cfg(not(all(target_os = "linux", target_arch = "aarch64")))]
 fn main() {

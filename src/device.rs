@@ -5,6 +5,7 @@ use crate::{
     gesture::Input,
     paint::Paint,
     storage::Store,
+    transition::Slide,
     ui,
 };
 use std::{
@@ -92,60 +93,6 @@ impl Tray {
         false
     }
 }
-struct Slide {
-    from: Vec<u32>,
-    at: Instant,
-    vertical: bool,
-    back: bool,
-}
-impl Slide {
-    fn start(p: &Paint, old: Page, to: Page, back: bool) -> Self {
-        let vertical = matches!(
-            if back { old } else { to },
-            Page::Sheet(_)
-                | Page::Reader(_)
-                | Page::Player
-                | Page::More(_)
-                | Page::Download(_)
-                | Page::Speed
-                | Page::Timer
-        );
-        Self {
-            from: p.c.px.to_vec(),
-            at: Instant::now(),
-            vertical,
-            back,
-        }
-    }
-    fn paint(&self, p: &mut Paint) -> bool {
-        let t = (self.at.elapsed().as_secs_f32() / if self.vertical { 0.24 } else { 0.18 }).min(1.);
-        if t >= 1. {
-            return false;
-        }
-        let q = (1. - t).powi(3);
-        let px = &mut p.c.px;
-        if self.vertical {
-            let offset = (q * 1600.) as usize * 720;
-            if self.back {
-                px[offset.abs_diff(720 * 1600)..].copy_from_slice(&self.from[..offset]);
-            } else {
-                px.copy_within(..720 * 1600 - offset, offset);
-                px[..offset].copy_from_slice(&self.from[..offset]);
-            }
-        } else {
-            let offset = (q * 720.) as usize;
-            for (line, old) in px.chunks_exact_mut(720).zip(self.from.chunks_exact(720)) {
-                if self.back {
-                    line[720 - offset..].copy_from_slice(&old[..offset])
-                } else {
-                    line.copy_within(..720 - offset, offset);
-                    line[..offset].copy_from_slice(&old[..offset])
-                }
-            }
-        }
-        true
-    }
-}
 pub fn run() -> io::Result<()> {
     let mut screen = Screen::open()?;
     let events = violet::events()?;
@@ -229,6 +176,7 @@ pub fn run() -> io::Result<()> {
                 _ => {}
             }
         }
+        let orbit = active && a.animate_welcome();
         let mut moving = false;
         if active {
             if previous != a.page() {
@@ -269,17 +217,21 @@ pub fn run() -> io::Result<()> {
             }
             moving |= gesture.moving()
                 || slide.is_some()
-                || (!a.lib.reduced_motion
-                    && ((ts.saturating_sub(a.changed) < 800 && a.page() == Page::Welcome)
-                        || ts.saturating_sub(a.changed) < 200));
-            if a.dirty || animate || moving {
+                || (!a.lib.reduced_motion && ts.saturating_sub(a.changed) < 200);
+            if orbit && !a.dirty && !moving && !animate {
+                let area = ui::orbit_frame(&mut p, &mut a);
+                screen.show(&p.c, area);
+            } else if a.dirty || animate || moving {
                 a.dirty = false;
                 ui::draw(&mut p, &mut a);
                 a.cover_work();
                 if let Some(t) = &mut tray {
                     t.keys.draw_dark(&mut p.c, &t.fonts);
                 }
-                if slide.as_ref().is_some_and(|s| !s.paint(&mut p)) {
+                if slide
+                    .as_ref()
+                    .is_some_and(|s| !s.paint(&mut p, ts.saturating_sub(a.changed)))
+                {
                     slide = None
                 }
                 screen.show_all(&p.c);
@@ -300,7 +252,11 @@ pub fn run() -> io::Result<()> {
             || a.search.busy
             || a.reading.as_ref().is_some_and(|r| r.busy)
             || a.cover_busy();
-        let ms = if active && moving {
+        let ms = if orbit && !moving {
+            // Target 30 Hz including raster time. Do not wake in the background.
+            let spent = (clock.elapsed().as_millis() as u64).saturating_sub(ts);
+            33_u64.saturating_sub(spent).max(1)
+        } else if active && moving {
             15
         } else if active && busy {
             72

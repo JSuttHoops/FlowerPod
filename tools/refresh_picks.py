@@ -63,4 +63,4 @@ if __name__ == "__main__":
     out = Path(__file__).resolve().parents[1] / "assets/picks.json"
     if len(items) != len(PICKS):
         raise SystemExit("Too few results. Leaving picks alone.")
-    out.write_text(json.dumps(items, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    out.write_text(json.dumps(items, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n")

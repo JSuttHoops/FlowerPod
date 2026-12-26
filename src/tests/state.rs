@@ -57,6 +57,42 @@ fn settle(a: &mut App) {
     panic!("Failed to restore");
 }
 #[test]
+fn welcome_motion_only_redraws_the_art_and_respects_reduced_motion() {
+    let mut a = App::open(store("orbit")).unwrap();
+    assert!(a.animate_welcome());
+    a.first_error = Some("Save failed".into());
+    assert!(!a.animate_welcome());
+    a.first_error = None;
+    let mut p = Paint::new();
+    a.now = 1000;
+    ui::draw(&mut p, &mut a);
+    assert_eq!(a.page(), Page::Welcome);
+    let before = p.c.px.to_vec();
+    let controls = p.hits.len();
+    a.now += 830;
+    let area = ui::orbit_frame(&mut p, &mut a);
+    let updated = p.c.px.to_vec();
+    assert!(updated != before);
+    assert!(updated[..area.y0 as usize * 720] == before[..area.y0 as usize * 720]);
+    assert!(updated[area.y1 as usize * 720..] == before[area.y1 as usize * 720..]);
+    assert_eq!(p.hits.len(), controls);
+    assert_eq!(p.at(360, 1328), A::Start);
+    ui::draw(&mut p, &mut a);
+    assert!(p.c.px[..] == updated);
+
+    a.lib.reduced_motion = true;
+    assert!(!a.animate_welcome());
+    ui::draw(&mut p, &mut a);
+    let still = p.c.px.to_vec();
+    a.now += 4200;
+    ui::draw(&mut p, &mut a);
+    assert!(p.c.px[..] == still);
+    assert_eq!(p.at(360, 1328), A::Start);
+    a.lib.reduced_motion = false;
+    a.act(A::Start);
+    assert!(!a.animate_welcome());
+}
+#[test]
 fn onboarding_never_follows_by_itself_and_reopens_locally() {
     let storage = store("open");
     let mut a = App::open(storage.clone()).unwrap();
@@ -203,6 +239,7 @@ fn a_corrupt_library_is_not_overwritten() {
     fs::write(store.path("library"), b"bad index").unwrap();
     let mut a = App::open(store.clone()).unwrap();
     assert!(a.blocked);
+    assert!(!a.animate_welcome());
     a.act(A::Skip);
     a.flush();
     assert_eq!(fs::read(store.path("library")).unwrap(), b"bad index");
