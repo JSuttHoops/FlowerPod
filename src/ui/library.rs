@@ -1,5 +1,34 @@
 use super::*;
 use crate::app::{Snooze, REGIONS, SPEEDS};
+use crate::app_icon::{self, State};
+
+fn icon_setting(p: &mut Paint, a: &App, y: i32) -> i32 {
+    if y + 122 < p.c.clip().y0 || y >= p.c.clip().y1 {
+        return y + 122;
+    }
+    for (row, bits) in app_icon::small().iter().enumerate() {
+        for col in 0..9 {
+            if bits & (1 << col) != 0 {
+                p.disk(41 + 6 * col, y + 37 + 6 * row as i32, 2, INK);
+            }
+        }
+    }
+    let detail = match a.icon {
+        State::Personal => "Your custom drawing is in use",
+        State::Full => "No free icon slots in VioletOS",
+        State::System | State::Flower => {
+            let on = a.icon == State::Flower;
+            switch(p, y + 61, on);
+            p.hit(rect(22, y, 674, 122), A::SetFlowerIcon(!on));
+            "Home and Store · One icon slot"
+        }
+    };
+    p.text("Flower icon", 112, y + 52, 31, MED, INK);
+    p.label(detail, 112, y + 90, 456, 24, REG, DIM);
+    p.rule(112, y + 121);
+    y + 122
+}
+
 fn heading(p: &mut Paint, name: &str) {
     p.text(name, 39, 172, 60, BOLD, INK)
 }
@@ -220,6 +249,7 @@ pub fn draw(p: &mut Paint, a: &mut App, bottom: i32) {
             }
         }
         P::Settings => {
+            y = icon_setting(p, a, y);
             y = row(
                 p,
                 y,
@@ -295,7 +325,14 @@ pub fn draw(p: &mut Paint, a: &mut App, bottom: i32) {
             );
             p.text("Privacy", 40, y + 76, 38, BOLD, INK);
             y=p.paragraph("Your queue, topics and listening history stay on this phone. Only submitted searches go to Apple. Shows, artwork and audio load from publishers and their hosting services.",40,y+131,634,26,REG,SOFT,9);
-            p.text("FlowerPod  ·  0.1.0", 40, y + 63, 25, MED, DIM);
+            p.text(
+                concat!("FlowerPod  ·  ", env!("CARGO_PKG_VERSION")),
+                40,
+                y + 63,
+                25,
+                MED,
+                DIM,
+            );
             y += 100;
         }
         P::Regions => {

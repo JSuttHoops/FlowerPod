@@ -116,6 +116,7 @@ pub enum Action {
     Refresh,
     Topic(String),
     Toggle(Flag),
+    SetFlowerIcon(bool),
     Search,
     Focus,
     Erase,
@@ -204,6 +205,8 @@ pub enum Snooze {
 pub struct App {
     pub store: Store,
     pub lib: Library,
+    pub icon: crate::app_icon::State,
+    pub icon_request: Option<bool>,
     pub catalog: Catalog,
     pub art: Art,
     pub nav: Nav,
@@ -281,6 +284,8 @@ impl App {
         let restored = HashSet::new();
         let mut a = Self {
             lib,
+            icon: crate::app_icon::State::System,
+            icon_request: None,
             known,
             pending_item: None,
             store,

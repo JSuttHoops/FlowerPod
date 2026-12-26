@@ -182,6 +182,7 @@ impl App {
                 self.search.query = s;
                 self.submit()
             }
+            SetFlowerIcon(enabled) => self.icon_request = Some(enabled),
             Toggle(flag) => {
                 match flag {
                     Flag::Refresh => self.lib.refresh = !self.lib.refresh,

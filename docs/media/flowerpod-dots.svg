@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="FlowerPod in 16 by 16 dots">
+  <style>@media (prefers-color-scheme: dark) { rect { fill: black } g { fill: white } }</style>
+  <rect width="100%" height="100%" fill="white"/>
+  <g fill="black">
+    <circle cx="75" cy="5" r="3.6"/><circle cx="85" cy="5" r="3.6"/>
+    <circle cx="65" cy="15" r="3.6"/><circle cx="75" cy="15" r="3.6"/><circle cx="85" cy="15" r="3.6"/><circle cx="95" cy="15" r="3.6"/>
+    <circle cx="55" cy="25" r="3.6"/><circle cx="65" cy="25" r="3.6"/><circle cx="75" cy="25" r="3.6"/><circle cx="85" cy="25" r="3.6"/><circle cx="95" cy="25" r="3.6"/><circle cx="105" cy="25" r="3.6"/>
+    <circle cx="55" cy="35" r="3.6"/><circle cx="65" cy="35" r="3.6"/><circle cx="75" cy="35" r="3.6"/><circle cx="85" cy="35" r="3.6"/><circle cx="95" cy="35" r="3.6"/><circle cx="105" cy="35" r="3.6"/>
+    <circle cx="25" cy="45" r="3.6"/><circle cx="65" cy="45" r="3.6"/><circle cx="75" cy="45" r="3.6"/><circle cx="85" cy="45" r="3.6"/><circle cx="95" cy="45" r="3.6"/><circle cx="135" cy="45" r="3.6"/>
+    <circle cx="15" cy="55" r="3.6"/><circle cx="25" cy="55" r="3.6"/><circle cx="35" cy="55" r="3.6"/><circle cx="65" cy="55" r="3.6"/><circle cx="75" cy="55" r="3.6"/><circle cx="85" cy="55" r="3.6"/><circle cx="95" cy="55" r="3.6"/><circle cx="125" cy="55" r="3.6"/><circle cx="135" cy="55" r="3.6"/><circle cx="145" cy="55" r="3.6"/>
+    <circle cx="5" cy="65" r="3.6"/><circle cx="15" cy="65" r="3.6"/><circle cx="25" cy="65" r="3.6"/><circle cx="35" cy="65" r="3.6"/><circle cx="45" cy="65" r="3.6"/><circle cx="115" cy="65" r="3.6"/><circle cx="125" cy="65" r="3.6"/><circle cx="135" cy="65" r="3.6"/><circle cx="145" cy="65" r="3.6"/><circle cx="155" cy="65" r="3.6"/>
+    <circle cx="5" cy="75" r="3.6"/><circle cx="15" cy="75" r="3.6"/><circle cx="25" cy="75" r="3.6"/><circle cx="35" cy="75" r="3.6"/><circle cx="45" cy="75" r="3.6"/><circle cx="75" cy="75" r="3.6"/><circle cx="85" cy="75" r="3.6"/><circle cx="115" cy="75" r="3.6"/><circle cx="125" cy="75" r="3.6"/><circle cx="135" cy="75" r="3.6"/><circle cx="145" cy="75" r="3.6"/><circle cx="155" cy="75" r="3.6"/>
+    <circle cx="5" cy="85" r="3.6"/><circle cx="15" cy="85" r="3.6"/><circle cx="25" cy="85" r="3.6"/><circle cx="35" cy="85" r="3.6"/><circle cx="45" cy="85" r="3.6"/><circle cx="75" cy="85" r="3.6"/><circle cx="85" cy="85" r="3.6"/><circle cx="115" cy="85" r="3.6"/><circle cx="125" cy="85" r="3.6"/><circle cx="135" cy="85" r="3.6"/><circle cx="145" cy="85" r="3.6"/><circle cx="155" cy="85" r="3.6"/>
+    <circle cx="15" cy="95" r="3.6"/><circle cx="25" cy="95" r="3.6"/><circle cx="35" cy="95" r="3.6"/><circle cx="45" cy="95" r="3.6"/><circle cx="115" cy="95" r="3.6"/><circle cx="125" cy="95" r="3.6"/><circle cx="135" cy="95" r="3.6"/><circle cx="145" cy="95" r="3.6"/>
+    <circle cx="25" cy="105" r="3.6"/><circle cx="35" cy="105" r="3.6"/><circle cx="55" cy="105" r="3.6"/><circle cx="65" cy="105" r="3.6"/><circle cx="95" cy="105" r="3.6"/><circle cx="105" cy="105" r="3.6"/><circle cx="125" cy="105" r="3.6"/><circle cx="135" cy="105" r="3.6"/>
+    <circle cx="45" cy="115" r="3.6"/><circle cx="55" cy="115" r="3.6"/><circle cx="65" cy="115" r="3.6"/><circle cx="95" cy="115" r="3.6"/><circle cx="105" cy="115" r="3.6"/><circle cx="115" cy="115" r="3.6"/>
+    <circle cx="35" cy="125" r="3.6"/><circle cx="45" cy="125" r="3.6"/><circle cx="55" cy="125" r="3.6"/><circle cx="65" cy="125" r="3.6"/><circle cx="95" cy="125" r="3.6"/><circle cx="105" cy="125" r="3.6"/><circle cx="115" cy="125" r="3.6"/><circle cx="125" cy="125" r="3.6"/>
+    <circle cx="25" cy="135" r="3.6"/><circle cx="35" cy="135" r="3.6"/><circle cx="45" cy="135" r="3.6"/><circle cx="55" cy="135" r="3.6"/><circle cx="65" cy="135" r="3.6"/><circle cx="95" cy="135" r="3.6"/><circle cx="105" cy="135" r="3.6"/><circle cx="115" cy="135" r="3.6"/><circle cx="125" cy="135" r="3.6"/><circle cx="135" cy="135" r="3.6"/>
+    <circle cx="25" cy="145" r="3.6"/><circle cx="35" cy="145" r="3.6"/><circle cx="45" cy="145" r="3.6"/><circle cx="55" cy="145" r="3.6"/><circle cx="105" cy="145" r="3.6"/><circle cx="115" cy="145" r="3.6"/><circle cx="125" cy="145" r="3.6"/><circle cx="135" cy="145" r="3.6"/>
+    <circle cx="35" cy="155" r="3.6"/><circle cx="45" cy="155" r="3.6"/><circle cx="115" cy="155" r="3.6"/><circle cx="125" cy="155" r="3.6"/>
+  </g>
+</svg>

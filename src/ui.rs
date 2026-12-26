@@ -204,20 +204,23 @@ fn row(p: &mut Paint, y: i32, icon: I, label: &str, detail: &str, act: A) -> i32
 }
 fn toggle(p: &mut Paint, y: i32, name: &str, value: bool, action: A) -> i32 {
     p.label(name, 40, y + 59, 498, 30, MED, INK);
+    switch(p, y + 50, value);
+    p.hit(rect(22, y, 674, 100), action);
+    p.rule(40, y + 98);
+    y + 100
+}
+fn switch(p: &mut Paint, cy: i32, value: bool) {
     p.round(
-        rect(579, y + 23, 98, 54),
+        rect(579, cy - 27, 98, 54),
         27,
         if value { LILAC } else { LINE },
     );
     p.disk(
         if value { 649 } else { 606 },
-        y + 50,
+        cy,
         21,
         if value { DARK } else { SOFT },
     );
-    p.hit(rect(22, y, 674, 100), action);
-    p.rule(40, y + 98);
-    y + 100
 }
 fn chapter_name(p: &mut Paint, name: &str, x: i32, cy: i32, width: i32, size: i32, font: usize) {
     let title = if name.is_empty() {

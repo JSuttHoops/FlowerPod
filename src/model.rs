@@ -252,6 +252,8 @@ pub struct History {
 #[serde(default)]
 pub struct Library {
     pub onboarded: bool,
+    // The actual icon lives in VioletOS. Never reapply it after an owner edit.
+    pub icon_initialized: bool,
     pub interests: Vec<String>,
     pub follows: Vec<Listing>,
     pub queue: Vec<Key>,
@@ -270,6 +272,7 @@ impl Default for Library {
     fn default() -> Self {
         Self {
             onboarded: false,
+            icon_initialized: false,
             interests: vec![],
             follows: vec![],
             queue: vec![],

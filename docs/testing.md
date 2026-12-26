@@ -29,6 +29,12 @@ Run `python tools/release.py` with the ARM64 Rust target and the Rust documentat
 
 Attach all three files to a GitHub release tagged at the tested commit. Check the [Violet Store release rules](https://github.com/Immortal-Protocols/VioletOS/blob/main/docs/store-releases.md) and verify the uploaded hashes. In a fresh ARM64 profile, install through Store, follow a show and restart the emulator. Check that the show and queue return. Running `app test` in that profile would replace the Store download with a local build.
 
+### Check the icon on stock VioletOS
+
+1. Open FlowerPod once. Check the [16 × 16 flower](media/flowerpod-dots.svg) on Home and the Store detail page, then the [9 × 9 flower](media/flowerpod-small.svg) in Store search. A fresh Store listing uses a dotted arrow until the first launch.
+2. Turn off **Library → Settings → Flower icon**. Restart the emulator and confirm that the system icon stays in place.
+3. Draw a different icon for FlowerPod in the VioletOS **Icons** app. Reopen FlowerPod and check that Settings says **Your custom drawing is in use**. Home should still show your drawing.
+
 ## Check public feeds and render the gallery
 
 These opt-in checks request public search results, RSS, artwork, chapters and transcript metadata. They do not request episode audio. Run them in this order.

@@ -22,6 +22,7 @@ use violet::canvas;
 #[path="../build/sdk/apps/lib/violet/src/canvas.rs"]
 mod canvas;
 mod app;
+mod app_icon;
 mod art;
 mod bloom;
 #[cfg(all(target_os = "linux", target_arch = "aarch64"))]

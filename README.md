@@ -14,6 +14,8 @@ FlowerPod is a podcast player for VioletOS, written in Rust. Follow shows, build
 
 FlowerPod [uses the network and audio output](manifest.txt), even if Store displays “It uses nothing of the phone.”
 
+Store shows a dotted arrow until you first open FlowerPod. If you have a free icon slot, FlowerPod adds its [dotted flower](docs/media/flowerpod-dots.svg) to Home and Store automatically. It keeps any icon you drew. To free the slot, turn off **Library → Settings → Flower icon**.
+
 The [latest release](https://github.com/JSuttHoops/FlowerPod/releases/latest) includes the same `flowerpod-aarch64.elf` file and its checksum. Use **Update** in Store for new versions.
 
 ## What is VioletOS?

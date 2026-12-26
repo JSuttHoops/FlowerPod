@@ -260,6 +260,115 @@ fn rotating_feed_preserves_history_and_queues_newest_in_listening_order() {
     assert_eq!(lib.resume(b.key(&b.episodes[1])), 0);
 }
 #[test]
+fn the_store_flower_keeps_five_petals_and_a_centre_at_nine_dots() {
+    use crate::app_icon::{small, FLOWER};
+    assert!(FLOWER.iter().all(|row| row.reverse_bits() == *row));
+    let reduced = small().map(|row| {
+        (0..9)
+            .map(|x| if row & (1 << x) != 0 { '#' } else { '.' })
+            .collect::<String>()
+    });
+    assert_eq!(
+        reduced,
+        [
+            "....#....",
+            "...###...",
+            ".#.###.#.",
+            "###...###",
+            "###.#.###",
+            ".##...##.",
+            "..##.##..",
+            ".###.###.",
+            "..#...#..",
+        ]
+    );
+}
+
+#[test]
+fn the_icon_is_automatic_once_even_on_an_upgrade_and_can_be_turned_off() {
+    use crate::app_icon::{State, FLOWER, ID};
+    use std::cell::Cell;
+    let dir = store("first-icon");
+    // The previous app version has no icon preference.
+    let old: Library = serde_json::from_str(r#"{"onboarded":true,"region":"GB"}"#).unwrap();
+    dir.save(&old).unwrap();
+    let mut a = App::open(dir.clone()).unwrap();
+    assert!(!a.lib.icon_initialized);
+    let slots = Cell::new(State::System);
+    let change = |rows| {
+        match rows {
+            Some(pic) => {
+                assert_eq!(pic, FLOWER);
+                slots.set(State::from_slots(&[(ID.into(), pic)], 1));
+            }
+            None => slots.set(State::System),
+        }
+        true
+    };
+    a.sync_icon(|| slots.get(), change);
+    assert_eq!(a.icon, State::Flower);
+    a.tick(751);
+    assert!(dir.library().unwrap().icon_initialized);
+    assert_eq!(a.lib.region, "GB");
+    a.act(A::Go(Page::Settings));
+    let mut p = Paint::new();
+    ui::draw(&mut p, &mut a);
+    assert_eq!(p.at(631, 259), A::SetFlowerIcon(false));
+    a.act(p.at(631, 259));
+    a.sync_icon(|| slots.get(), change);
+    assert_eq!(slots.get(), State::System);
+    drop(a);
+    let mut again = App::open(dir).unwrap();
+    again.sync_icon(|| slots.get(), |_| panic!("must respect a reset"));
+    assert_eq!(again.icon, State::System);
+    again.act(A::SetFlowerIcon(true));
+    again.sync_icon(|| slots.get(), change);
+    assert_eq!(slots.get(), State::Flower);
+}
+
+#[test]
+fn never_displace_owner_drawings_or_another_apps_icon() {
+    use crate::app_icon::{State, FLOWER, ID};
+    let other = ("another".into(), FLOWER);
+    let full = State::from_slots(std::slice::from_ref(&other), 1);
+    let custom = State::from_slots(&[other, (ID.into(), [0x5555; 16])], 2);
+    assert_eq!(full, State::Full);
+    assert_eq!(custom, State::Personal);
+    for state in [custom, full, State::Flower] {
+        let mut a = App::open(store("owner")).unwrap();
+        a.sync_icon(|| state, |_| panic!("no slot should change"));
+        assert_eq!(a.icon, state);
+        assert!(a.lib.icon_initialized);
+        if state != State::Flower {
+            a.act(A::Skip);
+            a.act(A::Go(Page::Settings));
+            let mut p = Paint::new();
+            ui::draw(&mut p, &mut a);
+            assert_eq!(p.at(631, 259), A::None);
+        }
+        // The owner can edit the picture elsewhere while Settings is open.
+        for want in [false, true] {
+            a.act(A::SetFlowerIcon(want));
+            a.sync_icon(|| custom, |_| panic!("stale tap replaced a drawing"));
+            assert_eq!(a.icon, State::Personal);
+        }
+    }
+}
+
+#[test]
+fn an_unconfirmed_icon_write_stays_off_and_can_be_retried() {
+    use crate::app_icon::State;
+    let mut a = App::open(store("icon-readback")).unwrap();
+    a.sync_icon(|| State::System, |_| false);
+    assert_eq!(a.icon, State::System);
+    a.act(A::SetFlowerIcon(true));
+    a.sync_icon(|| State::System, |_| true);
+    assert_eq!(a.icon, State::System);
+    assert!(a.toast.contains("Could not change"));
+    assert!(a.icon_request.is_none());
+}
+
+#[test]
 fn a_failed_save_retries_once_and_clears_the_warning_on_recovery() {
     let dir = store("retry");
     let mut a = App::open(dir.clone()).unwrap();

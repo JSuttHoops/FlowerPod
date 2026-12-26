@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90" role="img" aria-label="FlowerPod in 9 by 9 dots">
+  <style>@media (prefers-color-scheme: dark) { rect { fill: black } g { fill: white } }</style>
+  <rect width="100%" height="100%" fill="white"/>
+  <g fill="black">
+    <circle cx="45" cy="5" r="3.6"/>
+    <circle cx="35" cy="15" r="3.6"/><circle cx="45" cy="15" r="3.6"/><circle cx="55" cy="15" r="3.6"/>
+    <circle cx="15" cy="25" r="3.6"/><circle cx="35" cy="25" r="3.6"/><circle cx="45" cy="25" r="3.6"/><circle cx="55" cy="25" r="3.6"/><circle cx="75" cy="25" r="3.6"/>
+    <circle cx="5" cy="35" r="3.6"/><circle cx="15" cy="35" r="3.6"/><circle cx="25" cy="35" r="3.6"/><circle cx="65" cy="35" r="3.6"/><circle cx="75" cy="35" r="3.6"/><circle cx="85" cy="35" r="3.6"/>
+    <circle cx="5" cy="45" r="3.6"/><circle cx="15" cy="45" r="3.6"/><circle cx="25" cy="45" r="3.6"/><circle cx="45" cy="45" r="3.6"/><circle cx="65" cy="45" r="3.6"/><circle cx="75" cy="45" r="3.6"/><circle cx="85" cy="45" r="3.6"/>
+    <circle cx="15" cy="55" r="3.6"/><circle cx="25" cy="55" r="3.6"/><circle cx="65" cy="55" r="3.6"/><circle cx="75" cy="55" r="3.6"/>
+    <circle cx="25" cy="65" r="3.6"/><circle cx="35" cy="65" r="3.6"/><circle cx="55" cy="65" r="3.6"/><circle cx="65" cy="65" r="3.6"/>
+    <circle cx="15" cy="75" r="3.6"/><circle cx="25" cy="75" r="3.6"/><circle cx="35" cy="75" r="3.6"/><circle cx="55" cy="75" r="3.6"/><circle cx="65" cy="75" r="3.6"/><circle cx="75" cy="75" r="3.6"/>
+    <circle cx="25" cy="85" r="3.6"/><circle cx="65" cy="85" r="3.6"/>
+  </g>
+</svg>

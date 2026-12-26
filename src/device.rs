@@ -2,6 +2,7 @@
 //! on the real screen and input devices. Background playback has no UI timer.
 use crate::{
     app::{Action as A, App, Page},
+    app_icon,
     gesture::Input,
     paint::Paint,
     storage::Store,
@@ -113,6 +114,7 @@ pub fn run() -> io::Result<()> {
     let mut depth = 0;
     let mut animate = false;
     let mut was_playing = false;
+    let mut refresh_icon = false;
     loop {
         let ts = clock.elapsed().as_millis() as u64;
         a.tick(ts);
@@ -124,6 +126,7 @@ pub fn run() -> io::Result<()> {
                 match e.value {
                     FOCUS_GAINED => {
                         active = true;
+                        refresh_icon = true;
                         a.dirty = true;
                     }
                     FOCUS_LOST | QUIT => {
@@ -175,6 +178,19 @@ pub fn run() -> io::Result<()> {
                 }
                 _ => {}
             }
+        }
+        if active
+            && !a.blocked
+            && (!a.lib.icon_initialized
+                || a.icon_request.is_some()
+                || (a.page() == Page::Settings && (previous != Page::Settings || refresh_icon)))
+        {
+            use violet::faceplate::look;
+            a.sync_icon(
+                || app_icon::State::from_slots(&look::read().own_icons, look::OWN_ICONS),
+                |rows| look::set_own_icon(app_icon::ID, rows),
+            );
+            refresh_icon = false;
         }
         let orbit = active && a.animate_welcome();
         let mut moving = false;

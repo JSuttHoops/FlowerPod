@@ -82,7 +82,11 @@ fn client() -> &'static Agent {
         #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
         Agent::config_builder()
-            .user_agent("FlowerPod/0.1 (VioletOS)")
+            .user_agent(concat!(
+                "FlowerPod/",
+                env!("CARGO_PKG_VERSION"),
+                " (VioletOS)"
+            ))
             .https_only(true)
             .http_status_as_error(false)
             .max_redirects(0)
