@@ -1,0 +1,2 @@
+caps: net audio-out
+why: Find podcasts, refresh your shows and play episodes from their publishers.

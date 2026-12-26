@@ -1,0 +1,14 @@
+/build/
+/target/
+*.pdb
+*.profraw
+*.opml
+*.dat
+*.log
+*.vbdl
+.env*
+__pycache__/
+*.pyc
+/captures/
+/.violet/
+.DS_Store

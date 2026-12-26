@@ -1,0 +1,179 @@
+[
+  {
+    "title": "Upgrade",
+    "url": "https://relay.fm/upgrade/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/11/upgrade_artwork_64597a53-4ee1-4793-b700-59381ca067e6.png",
+    "author": "Relay",
+    "topics": [
+      "Tech",
+      "Design"
+    ]
+  },
+  {
+    "title": "Acquired",
+    "url": "https://feeds.transistor.fm/acquired",
+    "art": "https://img.transistorcdn.com/SYy-ia3mZbFnUAhbvsUEVW0EZyOaJlbF1tNaO9_3qEw/rs:fill:0:0:1/w:1400/h:1400/q:60/mb:500000/aHR0cHM6Ly9pbWct/dXBsb2FkLXByb2R1/Y3Rpb24udHJhbnNp/c3Rvci5mbS8zNjQx/ZWZhM2YzZTI3YjA5/MDZhYmE3ZWUzNzU2/ZWYzMy5qcGc.jpg",
+    "author": "Ben Gilbert and David Rosenthal",
+    "topics": [
+      "Business",
+      "History",
+      "Tech"
+    ]
+  },
+  {
+    "title": "Connected",
+    "url": "https://relay.fm/connected/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/5/connected_artwork_0bb6ec71-832c-4ce0-b8d0-bd7f553c4bfe.png",
+    "author": "Relay",
+    "topics": [
+      "Tech",
+      "News"
+    ]
+  },
+  {
+    "title": "Cortex",
+    "url": "https://relay.fm/cortex/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/17/cortex_artwork_00f0e303-4559-422e-85f7-596bf4270bbb.png",
+    "author": "Relay",
+    "topics": [
+      "Creativity",
+      "Business"
+    ]
+  },
+  {
+    "title": "Mac Power Users",
+    "url": "https://relay.fm/mpu/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/16/mpu_artwork_20062a26-bbbd-4765-9eaf-c8717b7ac223.png",
+    "author": "Relay",
+    "topics": [
+      "Tech",
+      "Creativity"
+    ]
+  },
+  {
+    "title": "The Pen Addict",
+    "url": "https://relay.fm/penaddict/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/9/penaddict_artwork_39c1765e-c844-44b1-b5ab-6721ae71fab3.png",
+    "author": "Relay",
+    "topics": [
+      "Design",
+      "Creativity"
+    ]
+  },
+  {
+    "title": "Clockwise",
+    "url": "https://relay.fm/clockwise/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/12/clockwise_artwork_1e33b51f-4999-4c52-9662-a92d62ce0aea.png",
+    "author": "Relay",
+    "topics": [
+      "News",
+      "Tech"
+    ]
+  },
+  {
+    "title": "Analog(ue)",
+    "url": "https://relay.fm/analogue/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/8/analogue_artwork_f76ff29b-598a-43b8-9414-9b29035c0e93.png",
+    "author": "Relay",
+    "topics": [
+      "Culture",
+      "Tech"
+    ]
+  },
+  {
+    "title": "Focused",
+    "url": "https://relay.fm/focused/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/34/focused_artwork_6e2b4d20-58d9-47fd-9230-d73d27d747b2.png",
+    "author": "Relay",
+    "topics": [
+      "Business",
+      "Creativity"
+    ]
+  },
+  {
+    "title": "Material",
+    "url": "https://relay.fm/material/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/19/material_artwork_8a818c96-f30a-4c30-8b52-d6bdc9b02a0d.png",
+    "author": "Relay",
+    "topics": [
+      "Tech",
+      "News"
+    ]
+  },
+  {
+    "title": "Reconcilable Differences",
+    "url": "https://relay.fm/rd/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/18/rd_artwork_dcf45493-1283-4f51-99bf-49f89d260592.png",
+    "author": "Relay",
+    "topics": [
+      "Culture",
+      "Comedy"
+    ]
+  },
+  {
+    "title": "Thoroughly Considered",
+    "url": "https://relay.fm/tc/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/22/tc_artwork_dd67478d-8133-4666-8f37-04ee2cf2fcb5.png",
+    "author": "Relay",
+    "topics": [
+      "Design",
+      "Business"
+    ]
+  },
+  {
+    "title": "The Backmarkers",
+    "url": "https://relay.fm/backmarkers/feed",
+    "art": "https://files.relay.fm/uploads/broadcast/image/64/backmarkers_artwork_d54c0fa4-da6d-4ae9-9026-8b9dc2fdd82a.png",
+    "author": "Relay",
+    "topics": [
+      "Sports"
+    ]
+  },
+  {
+    "title": "LINUX Unplugged",
+    "url": "https://feeds.fireside.fm/linuxunplugged/rss",
+    "art": "https://assets.fireside.fm/file/fireside-images/podcasts/images/f/f31a453c-fa15-491f-8618-3f71f1d565e5/cover.jpg",
+    "author": "Jupiter Broadcasting",
+    "topics": [
+      "Tech"
+    ]
+  },
+  {
+    "title": "Podcasting 2.0",
+    "url": "https://feeds.podcastindex.org/pc20.xml",
+    "art": "https://noagendaassets.com/enc/1684513486.722_pcifeedimage.png",
+    "author": "Podcast Index LLC",
+    "topics": [
+      "Tech",
+      "News"
+    ]
+  },
+  {
+    "title": "TED Radio Hour",
+    "url": "https://feeds.npr.org/510298/podcast.xml",
+    "art": "https://media.npr.org/assets/img/2022/09/23/ted-radio-hour_tile_npr-network-01_sq-3ca507bd2dfa5c26d7db5b41c2b981b24a8789fa.jpg?s=1400&c=66&f=jpg",
+    "author": "NPR",
+    "topics": [
+      "Culture",
+      "History"
+    ]
+  },
+  {
+    "title": "Short Wave",
+    "url": "https://feeds.npr.org/510351/podcast.xml",
+    "art": "https://media.npr.org/assets/img/2022/09/23/short-wave_tile_npr-network-01_sq-c268cdb6be92867b01c6ef7e65aed8d605525779.jpg?s=1400&c=66&f=jpg",
+    "author": "NPR",
+    "topics": [
+      "Science"
+    ]
+  },
+  {
+    "title": "The NPR Politics Podcast",
+    "url": "https://feeds.npr.org/510310/podcast.xml",
+    "art": "https://media.npr.org/assets/img/2024/01/11/podcast-politics_2023_update1_sq-eaabdbd6adb312e163cb96909efd902cc2e9e004.jpg?s=1400&c=66&f=jpg",
+    "author": "NPR",
+    "topics": [
+      "News"
+    ]
+  }
+]

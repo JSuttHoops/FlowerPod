@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>FlowerPod for VioletOS</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#141417;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#faf8ff}
+body{margin:0;--accent:#d2a1ff;--glow:#463754;--tint:#27252d}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+main{display:grid;grid-template-columns:minmax(0,1fr);min-height:100svh;grid-template-rows:auto 1fr auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1440px;width:100%;padding:20px clamp(18px,4vw,70px);margin:auto}
+header{min-height:70px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;line-height:1;font-weight:700;letter-spacing:-.85px}
+.brand svg{width:27px;height:27px;fill:var(--accent)}
+nav{overflow-x:auto;display:flex;min-width:0;gap:7px;padding:5px 1px;scrollbar-width:none}
+nav button,.arrows button,.close{flex:none;padding:8px 16px;border-radius:30px;color:#bdbac5;font-weight:500;font-size:14px}
+nav button:hover,.arrows button:hover,.close:hover{background:#333137;color:white}
+nav button[aria-pressed=true]{background:#342b41;color:#e7c8ff}
+.arrows{display:flex;gap:7px}
+.arrows button,.close{width:38px;height:38px;font-size:21px;padding:0;display:grid;place-items:center;border:1px solid #49444d}
+.stage{background:radial-gradient(ellipse at 46% -20%,var(--glow),transparent 69%),linear-gradient(180deg,var(--tint),#18181a);display:grid;grid-auto-flow:column;place-items:center;justify-content:center;align-content:center;gap:clamp(20px,4.4vw,98px);padding:30px 4vw 34px;isolation:isolate}
+figure{width:min(26vw,calc((100svh - 280px)*.46));min-width:180px;max-width:510px;margin:0;container-type:inline-size}
+figure button{padding:0;display:block;width:100%;border-radius:15cqw;transition:transform 200ms ease;cursor:zoom-in}
+figure button:hover{transform:translateY(-4px)}
+.device{width:100%;position:relative;border-radius:13cqw;padding:2.45cqw 2.55cqw 3.6cqw;display:block;background:linear-gradient(147deg,#bbb9b9,#626063 5%,#2e2d31 14%,#777579 36%,#39383a 50%,#8b888c 66%,#252429 93%,#858488 98%);box-shadow:0 1px 0 1px #ffffff45 inset,0 -2px 1px #0009 inset,0 0 0 1px #0b090d,0 1cqw 1.5cqw -1.5cqw #000,0 5.9cqw 9cqw -5.1cqw #0009,0 2.8cqw 4.6cqw -2cqw #0005}
+.device:before{content:"";position:absolute;inset:.62cqw;border-radius:12.6cqw;background:linear-gradient(158deg,#101013,#030303 20%,#070708);box-shadow:inset 0 0 0 .25cqw #111}
+.device:after{content:"";position:absolute;left:39%;right:39%;top:.58cqw;height:.62cqw;background:#030304;border-radius:0 0 .6cqw .6cqw;opacity:.92}
+.glass{display:block;position:relative;overflow:hidden;border-radius:10.73cqw;background:#131416;aspect-ratio:720/1600;box-shadow:0 0 0 .16cqw #111,0 -.25cqw .25cqw #333}
+.glass img{display:block;width:100%;height:100%;object-fit:contain}
+.camera{position:absolute;left:50%;top:2.05cqw;transform:translateX(-50%);width:4.7cqw;height:4.7cqw;background:radial-gradient(circle at 58% 38%,#26394a 0 4%,#0f1d2b 7%,#060a11 17%,#08080a 24%,black 62%);box-shadow:0 0 .28cqw .12cqw #ffffff20;border-radius:100%}
+.status{position:absolute;display:flex;align-items:center;justify-content:space-between;top:2.64cqw;left:6.1cqw;right:5.9cqw;color:white;font:600 3.35cqw/1 Arial,sans-serif;letter-spacing:-.1cqw}
+.status svg{width:14.4cqw;height:3.5cqw;fill:currentColor}
+figcaption{padding-top:21px;color:#d8d4df;text-align:center;font-size:14px;font-weight:500}
+footer{font-size:13px;color:#aba7b5}
+footer p{margin:0}
+#counter{font-variant-numeric:tabular-nums;white-space:nowrap}
+dialog{background:transparent;border:0;padding:0;overflow:visible;max-height:100svh;color:white}
+dialog::backdrop{background:#08070aed;backdrop-filter:blur(12px)}
+dialog img{height:min(91svh,208vw);width:auto;border-radius:28px;display:block}
+.close{position:fixed;right:15px;top:15px;background:#17151bf5}
+[hidden]{display:none!important}
+.still header,.still footer,.still figcaption{display:none}
+.still main{display:block}
+.still .stage{height:100svh;padding:0;gap:5vw}
+.still figure{width:min(27.95vw,42.7svh);min-width:0;max-width:none}
+.still figure button{transition:none;transform:none}
+@media(max-width:840px){
+ body:not(.still) header{max-width:100vw;flex-wrap:wrap;gap:12px;padding-bottom:11px}
+ nav{order:3;width:100%;gap:3px}
+ body:not(.still) .stage{overflow-x:auto;display:flex;justify-content:flex-start;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:10vw;width:100vw;gap:26px}
+ body:not(.still) figure{width:min(76vw,calc((100svh - 240px)*.46));min-width:238px;flex:none;scroll-snap-align:center}
+ footer{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){figure button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="4.8"/><circle cx="20" cy="6.6" r="5.6"/><circle cx="20" cy="33.4" r="5.6"/><circle cx="8.4" cy="13.3" r="5.6"/><circle cx="8.4" cy="26.7" r="5.6"/><circle cx="31.6" cy="13.3" r="5.6"/><circle cx="31.6" cy="26.7" r="5.6"/></svg>FlowerPod</div>
+<nav aria-label="Screens"></nav>
+<div class="arrows"><button aria-label="Previous group">←</button><button aria-label="Next group">→</button></div>
+</header>
+<section aria-live="polite" class="stage"></section>
+<footer><p>Native VioletOS views with real feed artwork. Listening positions and phone frames are illustrative. Select a screen to enlarge it.</p><span id="counter"></span></footer>
+</main>
+<dialog aria-label="Full size screen"><img alt=""><button class="close" aria-label="Close">×</button></dialog>
+<template>
+  <figure>
+    <button><span class="device"><span class="glass">
+      <img width="720" height="1600" alt="">
+      <span class="camera"></span>
+      <span class="status" aria-hidden="true">9:41<svg viewBox="0 0 60 14">
+        <path d="M0 13V9h2v4zm4 0V7h2v6zm4 0V4h2v9zm4 0V1h2v12z"/>
+        <path d="M18 4Q26-2 34 4L26 13Z"/>
+        <rect x="38" y="2" width="19" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+        <rect x="40" y="4" width="14" height="6" rx="1"/>
+        <rect x="58.4" y="5" width="1.5" height="4" rx=".6"/>
+      </svg></span>
+    </span></span></button>
+    <figcaption></figcaption>
+  </figure>
+</template>
+<script>
+const views=[
+  ['relay','Listen','#4a4249',['home','New episodes'],['player','Upgrade'],['queue','Up next']],
+  ['start','Get started','#4f405e',['welcome','Welcome'],['topics','Your interests'],['tour','Starter shows']],
+  ['acquired','Acquired','#453537',['longform','Episode artwork'],['chapters','Chapter navigation'],['transcript','Timed transcript']],
+  ['downloads','Downloads','#413454',['original','Original'],['balanced','Balanced'],['efficiency','Efficiency']],
+  ['show','Explore','#254542',['acquired','Show archive'],['hosts','Publisher and hosts'],['episode','Episode details']],
+  ['library','Library','#384058',['library','Following'],['upgrade','Upgrade archive'],['settings','Settings']],
+  ['details','More','#443b49',['search','Add a show'],['relay','Relay'],['compressed','Acquired offline']]
+];
+const one=s=>document.querySelector(s),params=new URLSearchParams(location.search);
+if(params.has('still'))document.body.classList.add('still');
+const base=location.pathname.endsWith('/gallery.html')?'../build/screens/':'preview/';
+let active=0;
+views.forEach((v,i)=>{
+ const b=document.createElement('button');b.textContent=v[1];b.onclick=()=>show(i);one('nav').append(b);
+});
+function show(index){
+ active=(index+views.length)%views.length;
+ const [id,label,color,...screens]=views[active];
+ document.body.style.setProperty('--glow',color);
+ const stage=one('.stage');stage.replaceChildren();
+ for(const [name,caption] of screens){
+  const clone=one('template').content.cloneNode(true);
+  const img=clone.querySelector('img');img.alt=caption;img.src=base+name+'.png';
+  clone.querySelector('figcaption').textContent=caption;
+  const button=clone.querySelector('button');button.setAttribute('aria-label','Enlarge '+caption);
+  button.onclick=()=>{one('dialog img').src=img.src;one('dialog img').alt=caption;one('dialog').showModal()};
+  stage.append(clone);
+ }
+ stage.scrollLeft=0;
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+ if(!params.has('still')){one('nav button[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});location.hash=id}
+ one('#counter').textContent=(active+1)+' / '+views.length;
+}
+one('.arrows button').onclick=()=>show(active-1);
+one('.arrows button:last-child').onclick=()=>show(active+1);
+one('dialog').onclick=()=>one('dialog').close();
+document.addEventListener('keydown',e=>{
+ if(!one('dialog').open&&['ArrowLeft','ArrowRight'].includes(e.key))show(active+(e.key==='ArrowLeft'?-1:1))
+});
+function load(){const i=views.findIndex(v=>v[0]===location.hash.slice(1));if(i!==active||!one('figure'))show(Math.max(0,i))}
+window.addEventListener('hashchange',load);load();
+</script>
+</body></html>

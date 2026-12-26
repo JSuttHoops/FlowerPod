@@ -1,0 +1,15 @@
+[
+  {"pixel":[3,1552,"#131416"]},
+  {"type":"/"},
+  {"log":"FlowerPod search opened"},
+  {"pixel":[55,239,"#222326"]},
+  {"tap":[202,370]},
+  {"log":"FlowerPod RSS entry opened"},
+  {"pixel":[82,582,"#d2a1ff"]},
+  {"type":"https://example.org/feed"},
+  {"tap":[59,129]},
+  {"pixel":[82,582,"#d2a1ff"]},
+  {"tap":[59,129]},
+  {"log":"FlowerPod search opened"},
+  {"pixel":[55,239,"#222326"]}
+]
