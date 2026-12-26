@@ -458,10 +458,13 @@ impl App {
             return;
         }
         if self.store.save(&self.lib).is_err() {
-            self.first_error = Some("Library not saved. Check free space and retry.".into());
+            // Give storage one chance to recover on a later tick. A lasting
+            // failure should wait for a tap or another edit, not spin on I/O.
+            self.save_pending = self.first_error.is_none();
+            self.first_error = Some("Library not saved. Tap to retry.".into());
             self.dirty = true
         } else {
-            self.first_error = None;
+            self.dirty |= self.first_error.take().is_some();
             self.save_pending = false
         }
         self.last_save = self.now;

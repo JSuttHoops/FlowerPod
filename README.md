@@ -6,6 +6,14 @@ FlowerPod is a podcast player for VioletOS, written in Rust. Follow shows, build
 
 *The Rust app rendered these screens with real podcast artwork and example listening positions. We've tested FlowerPod in the ARM64 VioletOS emulator on Windows. Sound quality, screen lock and battery use still need handset tests.*
 
+## Install from Violet Store
+
+1. Open **Store** on an ARM64 Violet Phone and search for **FlowerPod**.
+2. Select **FlowerPod by JSuttHoops** and tap **Get**. If the search comes up empty, choose **Add an app** and enter `github.com/JSuttHoops/FlowerPod`.
+3. Open FlowerPod. Allow internet access to load cover art, search, refresh feeds and stream episodes. Allow audio output to listen.
+
+The [latest release](https://github.com/JSuttHoops/FlowerPod/releases/latest) includes the same `flowerpod-aarch64.elf` file and its checksum. Use **Update** in Store for new versions.
+
 ## What is VioletOS?
 
 [VioletOS](https://github.com/Immortal-Protocols/VioletOS#violetos) is the open-source operating system for the [Violet Phone](https://tellviolet.com/). It runs directly on supported versions of the Moto G Play 2024 and Moto G Pure. FlowerPod uses the system keyboard, network connection and audio output. You can try it in the [emulator](docs/testing.md#windows-emulator-workspace) without a phone.
@@ -41,9 +49,11 @@ Keep FlowerPod open while downloading. It writes one file at a time, up to 512 M
 
 ## Data and privacy
 
-Apple receives only searches you submit and your selected region. Publishers and their hosts can see requests for feeds, artwork, audio, chapters and transcripts. FlowerPod upgrades HTTP links to HTTPS. Servers that only support HTTP won't load.
+The Store build fetches the welcome screen’s covers from publishers. Apple receives searches you submit and your selected region. Publishers and their hosts can see requests for feeds, artwork, audio, chapters and transcripts. FlowerPod upgrades HTTP links to HTTPS. Servers that only support HTTP won't load.
 
 Subscriptions, progress, queue order and preferences stay in local app storage. **Library → Settings → Import or export OPML** transfers subscriptions only. Preview an import before adding shows. Export replaces `/data/flowerpod.opml`. Keep the file private because feed URLs can contain access tokens.
+
+If **Library not saved** appears, keep FlowerPod open. It tries again once. If the warning stays, check free space and tap the warning to retry. Closing the app before it saves can lose recent changes.
 
 ## Build on Windows
 
@@ -51,11 +61,11 @@ Install Git, Python 3.12 or later with pip, stable Rust and the Windows C++ buil
 
 ```powershell
 rustup target add aarch64-unknown-linux-musl
-python tools/build.py --tour
+python tools/build.py --store
 ```
 
-The script prepares the [pinned VioletOS SDK](https://github.com/Immortal-Protocols/VioletOS/tree/f463ad0a553aa2a6525db57d155348500a086d3d), installs Zig in the local build directory and checks the ARM64 executable at **`build/flowerpod`**. The app requests internet access and audio output.
+The script prepares the [pinned VioletOS SDK](https://github.com/Immortal-Protocols/VioletOS/tree/f463ad0a553aa2a6525db57d155348500a086d3d), installs Zig in the local build directory and checks the ARM64 executable at **`build/release/flowerpod-aarch64.elf`**.
 
-`--tour` fetches small publisher covers for a personal build. Omit it on a clean checkout to build without bundled covers. FlowerPod can still fetch artwork as you browse. To use a matching local VioletOS checkout, set `VIOLETOS_SRC` to its directory.
+For a personal build with cached covers, replace `--store` with `--tour`. That build writes `build/flowerpod`. To use a matching local VioletOS checkout, set `VIOLETOS_SRC` to its directory.
 
-[Run the emulator and tests](docs/testing.md) · [Feed support and background playback](docs/design.md) · [Credits](CREDITS.md)
+[Contribute](CONTRIBUTING.md) · [Run the emulator and tests](docs/testing.md) · [Feed support and background playback](docs/design.md) · [MIT license](LICENSE) · [Credits](CREDITS.md)

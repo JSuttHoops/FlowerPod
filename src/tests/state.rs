@@ -93,6 +93,32 @@ fn welcome_motion_only_redraws_the_art_and_respects_reduced_motion() {
     assert!(!a.animate_welcome());
 }
 #[test]
+#[cfg(feature = "store")]
+fn store_tour_queues_each_cover_once_and_handles_an_offline_publisher() {
+    let mut a = App::open(store("tour-art")).unwrap();
+    let mut p = Paint::new();
+    ui::draw(&mut p, &mut a);
+    let initial = a.art.requests.clone();
+    assert_eq!(initial.len(), 6);
+    assert!(initial
+        .iter()
+        .all(|(url, size)| { url.starts_with("https://") && *size == crate::art::THUMB }));
+    ui::orbit_frame(&mut p, &mut a);
+    assert_eq!(a.art.requests, initial);
+
+    let key = initial[0].clone();
+    a.art.started(key.clone());
+    ui::draw(&mut p, &mut a);
+    assert!(!a.art.requests.contains(&key));
+    a.art
+        .put(key.clone(), Err(std::io::ErrorKind::NotConnected.into()));
+    ui::draw(&mut p, &mut a);
+    assert!(!a.art.requests.contains(&key));
+    assert!(a.lib.follows.is_empty());
+    assert_eq!(p.at(360, 1328), A::Start);
+}
+
+#[test]
 fn onboarding_never_follows_by_itself_and_reopens_locally() {
     let storage = store("open");
     let mut a = App::open(storage.clone()).unwrap();
@@ -232,6 +258,40 @@ fn rotating_feed_preserves_history_and_queues_newest_in_listening_order() {
     assert_eq!(lib.resume(pinned), 4200);
     let b = archive("private", 2);
     assert_eq!(lib.resume(b.key(&b.episodes[1])), 0);
+}
+#[test]
+fn a_failed_save_retries_once_and_clears_the_warning_on_recovery() {
+    let dir = store("retry");
+    let mut a = App::open(dir.clone()).unwrap();
+    let staging = dir.path("library.new");
+    fs::create_dir(&staging).unwrap();
+    a.act(A::Skip);
+    assert!(a.first_error.is_some());
+    assert!(!dir.library().unwrap().onboarded);
+    fs::remove_dir(&staging).unwrap();
+    a.tick(749);
+    assert!(a.first_error.is_some());
+    a.dirty = false;
+    a.tick(750);
+    assert!(a.first_error.is_none() && a.dirty);
+    assert!(dir.library().unwrap().onboarded);
+
+    // Keep failing through the scheduled retry. Leave the previous file
+    // readable and hold the new state for the manual retry button.
+    fs::create_dir(&staging).unwrap();
+    a.lib.reduced_motion = true;
+    a.flush();
+    a.tick(1500);
+    fs::remove_dir(&staging).unwrap();
+    a.tick(5000);
+    assert!(a.first_error.is_some());
+    assert!(!dir.library().unwrap().reduced_motion);
+    let mut p = Paint::new();
+    ui::draw(&mut p, &mut a);
+    assert_eq!(p.at(360, 120), A::Retry);
+    a.act(A::Retry);
+    assert!(a.first_error.is_none());
+    assert!(dir.library().unwrap().reduced_motion);
 }
 #[test]
 fn a_corrupt_library_is_not_overwritten() {

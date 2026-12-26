@@ -2,14 +2,16 @@
 import argparse
 import hashlib
 import os
-from pathlib import Path
 import struct
 import subprocess
 import sys
+from pathlib import Path
 
 from prepare import BUILD, ROOT, SDK, prepare
 
 TARGET = "aarch64-unknown-linux-musl"
+STORE_ASSET = "flowerpod-aarch64.elf"
+STORE_LIMIT = 8 << 20
 
 
 def manifest():
@@ -24,7 +26,33 @@ def manifest():
     return text + struct.pack("<H", len(text)) + b"VMF1"
 
 
-def build():
+def check_store(program):
+    """Check the exact bytes GitHub will serve, including the permission trailer."""
+    if not 64 <= len(program) <= STORE_LIMIT:
+        raise ValueError("Violet Store accepts standalone apps up to 8 MiB")
+    if program[:6] != b"\x7fELF\x02\x01" or program[16:20] != struct.pack("<HH", 3, 183):
+        raise ValueError("Expected an AArch64 little-endian position-independent ELF")
+    if not program.endswith(manifest()):
+        raise ValueError("Missing or unexpected VMF1 permissions")
+    for original, _ in source_paths():
+        for value in {str(original), original.as_posix()}:
+            if len(value) > 3 and value.encode("utf-8") in program:
+                raise ValueError("Public executable contains a local build path")
+    covers = BUILD / "picks.dat"
+    if covers.is_file() and covers.stat().st_size and covers.read_bytes() in program:
+        raise ValueError("The local tour cache must stay out of Store builds")
+
+
+def source_paths():
+    home = Path.home()
+    return [
+        (home, "builder"),
+        (Path(os.environ.get("CARGO_HOME", home / ".cargo")).resolve(), "cargo"),
+        (ROOT, "flowerpod"),
+    ]
+
+
+def build(store=False):
     sys.path.insert(0, str(SDK / "tools"))
     import elf_check
 
@@ -46,13 +74,19 @@ def build():
         seal, crt / "crtendS.o", crt / "crtn.o",
     ]
     target = BUILD / "target"
+    env = dict(os.environ, CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="rust-lld")
+    if store:
+        # Cargo's encoded flags keep user and workspace paths with spaces intact.
+        env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(
+            f"--remap-path-prefix={src}={dst}" for src, dst in source_paths()
+        )
     subprocess.run([
         "cargo", "rustc", "--locked", "--release", "--target", TARGET, "--target-dir", target,
+        *(["--features", "store"] if store else []),
         "--bin", "flowerpod", "--", "-Ctarget-cpu=cortex-a53",
         "-Crelocation-model=pic", "-Clink-self-contained=no",
         *(f"-Clink-arg={s}" for s in link),
-    ], cwd=ROOT, check=True,
-        env=dict(os.environ, CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="rust-lld"))
+    ], cwd=ROOT, check=True, env=env)
     elf = (target / TARGET / "release/flowerpod").read_bytes()
     if not elf_check.inspect(elf, "aarch64"):
         raise SystemExit("Expected an ARM64 ELF.")
@@ -60,16 +94,23 @@ def build():
     program = elf + manifest()
     if len(program) > 32 << 20:
         raise SystemExit("Exceeded the 32 MiB single-app limit of the emulator CLI.")
-    output = BUILD / "flowerpod"
-    temp = BUILD / "flowerpod.tmp"
+    if store:
+        check_store(program)
+    output = BUILD / "release" / STORE_ASSET if store else BUILD / "flowerpod"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temp = output.with_suffix(".tmp")
     temp.write_bytes(program)
     temp.replace(output)
     print(f"{output} ({len(program):,} bytes)")
     print(f"SHA-256 {hashlib.sha256(program).hexdigest()}")
+    return output
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tour", action="store_true", help="Cache publisher thumbnails locally")
-    prepare(parser.parse_args().tour)
-    build()
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--tour", action="store_true", help="Cache publisher thumbnails locally")
+    options.add_argument("--store", action="store_true", help="Build the public ARM64 Store asset")
+    args = parser.parse_args()
+    prepare(args.tour)
+    build(args.store)

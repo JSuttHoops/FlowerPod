@@ -4,6 +4,12 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 description = "A native podcast player for VioletOS"
+license = "MIT"
+repository = "https://github.com/JSuttHoops/FlowerPod"
+
+[features]
+# Always exclude a developer's personal artwork cache from public builds.
+store = []
 
 [dependencies]
 fontdue = "0.9"

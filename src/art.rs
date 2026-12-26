@@ -247,10 +247,7 @@ impl Art {
         self.failed
             .retain(|_, v| v.elapsed() < Duration::from_secs(50));
     }
-    pub fn starter(&mut self, url: &str) -> Option<Arc<Image>> {
-        if url.is_empty() {
-            return None;
-        }
+    fn starter(&mut self, url: &str) -> Option<Arc<Image>> {
         let key = (url.to_owned(), THUMB);
         if let Some((used, img)) = self.items.get_mut(&key) {
             *used = self.frame;
@@ -258,6 +255,9 @@ impl Art {
         }
         // Locally prepared thumbnails keep onboarding offline. These URLs
         // identify public artwork in the starter list, never Apple previews.
+        #[cfg(feature = "store")]
+        let mut pack: &[u8] = &[];
+        #[cfg(not(feature = "store"))]
         let mut pack: &[u8] = include_bytes!("../build/picks.dat");
         if pack.is_empty() {
             return None;

@@ -9,6 +9,8 @@ python tools/prepare.py
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
+cargo test --locked --features store
+python -m unittest discover -s tools -p "test_*.py" -v
 ```
 
 The default suite runs without network access once dependencies are installed. It covers feed parsing, bad inputs, OPML, playback controls, queue transitions, storage recovery, offline conversion, gesture handling and layout. The small MP3 test fixture is a synthetic 413 Hz tone. Recreate it with FFmpeg if needed.
@@ -16,6 +18,16 @@ The default suite runs without network access once dependencies are installed. I
 ```powershell
 ffmpeg -f lavfi -i "sine=frequency=413:duration=4:sample_rate=44100" -af "volume=0.1" -c:a libmp3lame -b:a 32k assets/test/pulse.mp3
 ```
+
+## Check a Store release
+
+Run `python tools/release.py` with the ARM64 Rust target and the Rust documentation component installed. It builds the Store app and stages three files under `build/release/`.
+
+- `flowerpod-aarch64.elf` includes the permission prompt. The script checks the SDK’s loader rules, the Store size limit and the absence of local cover files and build paths.
+- `FlowerPod-notices.zip` contains third-party notices and the decoder sources verified against `Cargo.lock`.
+- `SHA256SUMS` lists the two file hashes.
+
+Attach all three files to a GitHub release tagged at the tested commit. Check the [Violet Store release rules](https://github.com/Immortal-Protocols/VioletOS/blob/main/docs/store-releases.md) and verify the uploaded hashes. In a fresh ARM64 profile, install through Store, follow a show and restart the emulator. Check that the show and queue return. Running `app test` in that profile would replace the Store download with a local build.
 
 ## Check public feeds and render the gallery
 
@@ -42,7 +54,7 @@ finally { Remove-Item Env:FLOWERPOD_RECORD }
 python tools/walkthrough.py
 ```
 
-Review the finished Moto G Play 2024 mockups and GIFs in `docs/media`. Keep the intermediate frames and publisher files under `build/`. Check the chapter title and time in the README against the current feed before committing new media.
+Review the finished Moto G Play 2024 mockups and GIFs in `docs/media`. Keep the intermediate frames and publisher files under `build/`. Check the chapter timestamp in the README against the recording before committing new media.
 
 ## Windows emulator workspace
 
@@ -56,10 +68,11 @@ python apps/flowerpod/tools/prepare.py --tour
 .\violet.cmd emulator view
 ```
 
-`app test` reinstalls the app and drives the keyboard and RSS screen. It enters an example address without submitting it. A populated profile may ask for network permission while refreshing. For normal use, open **FlowerPod** in the viewer or run `app run flowerpod`. Use `app dev flowerpod` to rebuild and reinstall.
+`app test` reinstalls the app and drives the keyboard and RSS screen. It enters an example address without submitting it. VioletOS may ask for network permission when FlowerPod loads covers or refreshes feeds. For normal use, open **FlowerPod** in the viewer or run `app run flowerpod`. Use `app dev flowerpod` to rebuild and reinstall.
 
 ### Checks completed in the emulator
 
+- On one fresh profile the VioletOS filesystem reported an I/O error during a commit and the latest follow was lost on reboot. The app now retries once and keeps a manual retry button available. On a second fresh profile the Store build retained a followed show and its queue across a full reboot.
 - Replayed the introduction from **Library → Settings**. The covers stayed upright around the flower. With **Reduce motion** on, the screen stopped redrawing while idle and the controls still worked.
 - Went through onboarding, followed shows, submitted an Apple search and loaded a feed by URL. Checked *Acquired* chapter navigation and transcript search using real publisher metadata.
 - Reordered the queue, tested Undo, added a bookmark and checked progress after restarting the emulator. Imported nine new subscriptions plus a duplicate into a library of four. The exported OPML held 13 distinct URLs.

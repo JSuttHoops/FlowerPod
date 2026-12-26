@@ -29,7 +29,7 @@ pub(super) fn welcome_art(p: &mut Paint, a: &mut App) {
             0.36,
         );
         p.round(band, radius + 3, 0xff473c53);
-        if let Some(img) = a.art.starter(&item.art) {
+        if let Some(img) = a.art.get(&item.art, crate::art::THUMB) {
             img.draw(&mut p.c, r, radius)
         } else {
             p.placeholder(r, radius, &item.title)
