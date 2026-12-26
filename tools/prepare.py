@@ -34,13 +34,21 @@ def sdk():
         source = os.environ.get("VIOLETOS_SRC")
         if not source:
             # Request just the SDK, build helpers and their containing trees.
-            # A named promisor remote lets Git batch-fetch the selected blobs.
+            # Batch the required blobs explicitly. Some Windows Git versions
+            # do not lazy-fetch missing files during a path-limited checkout.
             source = stage / "repo"
             source.mkdir()
             git(source, "init", "-q")
             git(source, "remote", "add", "origin", SOURCE)
             git(source, "fetch", "--filter=blob:none", "--no-tags", "--depth=1", "origin", REF)
-            git(source, "-c", "core.autocrlf=false", "checkout", REF, "--", *wanted)
+            blobs = subprocess.check_output([
+                "git", "-C", source, "ls-tree", "-r", "--format=%(objectname)",
+                REF, "--", *wanted,
+            ])
+            subprocess.run([
+                "git", "-C", source, "fetch", "--no-tags", "--no-write-fetch-head",
+                "--stdin", "origin",
+            ], input=blobs, check=True)
         archive = stage / "sdk.tar"
         git(source, "archive", "--format=tar", "-o", archive, REF, "--", *wanted)
         with tarfile.open(archive) as files:
