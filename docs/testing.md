@@ -72,7 +72,8 @@ python apps/flowerpod/tools/prepare.py --tour
 
 ### Checks completed in the emulator
 
-- On one fresh profile the VioletOS filesystem reported an I/O error during a commit and the latest follow was lost on reboot. The app now retries once and keeps a manual retry button available. On a second fresh profile the Store build retained a followed show and its queue across a full reboot.
+- Installed [v0.1.0](https://github.com/JSuttHoops/FlowerPod/releases/tag/v0.1.0) through **Store → FlowerPod → Get** on a blank ARM64 profile. The followed show and queue survived a full reboot. **Last Store install** retained the release tag, source commit and verified SHA-256. A fresh Windows checkout of the tag reproduced the app and notices archive byte for byte.
+- Before release, one profile reported a VioletOS filesystem I/O error and lost the latest follow on reboot. FlowerPod now retries once and lets you tap the warning to retry again. The host tests cover both temporary and persistent write failures.
 - Replayed the introduction from **Library → Settings**. The covers stayed upright around the flower. With **Reduce motion** on, the screen stopped redrawing while idle and the controls still worked.
 - Went through onboarding, followed shows, submitted an Apple search and loaded a feed by URL. Checked *Acquired* chapter navigation and transcript search using real publisher metadata.
 - Reordered the queue, tested Undo, added a bookmark and checked progress after restarting the emulator. Imported nine new subscriptions plus a duplicate into a library of four. The exported OPML held 13 distinct URLs.

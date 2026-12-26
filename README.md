@@ -10,7 +10,9 @@ FlowerPod is a podcast player for VioletOS, written in Rust. Follow shows, build
 
 1. Open **Store** on an ARM64 Violet Phone and search for **FlowerPod**.
 2. Select **FlowerPod by JSuttHoops** and tap **Get**. If the search comes up empty, choose **Add an app** and enter `github.com/JSuttHoops/FlowerPod`.
-3. Open FlowerPod. Allow internet access to load cover art, search, refresh feeds and stream episodes. Allow audio output to listen.
+3. Open FlowerPod and allow internet access to load cover art, search, refresh feeds and stream episodes.
+
+FlowerPod [uses the network and audio output](manifest.txt), even if Store displays “It uses nothing of the phone.”
 
 The [latest release](https://github.com/JSuttHoops/FlowerPod/releases/latest) includes the same `flowerpod-aarch64.elf` file and its checksum. Use **Update** in Store for new versions.
 
