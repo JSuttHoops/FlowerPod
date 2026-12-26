@@ -9,6 +9,7 @@ use crate::{
     ui,
 };
 use std::{fs, path::PathBuf};
+mod record;
 /// Optional local build input. Encode just the small covers used in the
 /// tour. Store a sequence of URL id, byte length, PNG. Never bundle audio.
 #[test]
@@ -77,14 +78,7 @@ fn render(p: &mut Paint, a: &mut App, page: Page, name: &str) {
         ..Default::default()
     };
     a.stack.clear();
-    ui::draw(p, a);
-    for (url, size) in a.art.requests.clone() {
-        let path = a.store.path(&format!("art.{:016x}", id(&url)));
-        if let Ok(b) = fs::read(&path) {
-            a.art.put((url, size), art::decode(&b, size));
-        }
-    }
-    ui::draw(p, a);
+    hydrate(p, a);
     save(p, name);
     for (r, _) in &p.hits {
         assert!(
@@ -93,15 +87,31 @@ fn render(p: &mut Paint, a: &mut App, page: Page, name: &str) {
         );
     }
 }
+fn hydrate(p: &mut Paint, a: &mut App) {
+    ui::draw(p, a);
+    for (url, size) in a.art.requests.clone() {
+        let path = a.store.path(&format!("art.{:016x}", id(&url)));
+        if let Ok(b) = fs::read(&path) {
+            a.art.put((url, size), art::decode(&b, size));
+        }
+    }
+    ui::draw(p, a);
+}
 #[test]
 #[ignore = "run live_gallery first to populate the private preview cache"]
 fn render_catalog() {
     let root = PathBuf::from("build/preview");
     let store = Store(root);
     let mut a = App::open(store.clone()).unwrap();
-    a.now = 5500;
+    let clips = std::env::var_os("FLOWERPOD_RECORD").is_some();
+    a.now = 1000;
     let mut p = Paint::new();
     render(&mut p, &mut a, Page::Welcome, "welcome");
+    if clips {
+        record::introduction(&mut p, &mut a);
+        a.now = 5500;
+        a.changed = 0;
+    }
     a.lib.interests = vec!["Tech".into(), "Business".into(), "Design".into()];
     render(&mut p, &mut a, Page::Topics, "topics");
     for info in a.picks.iter().take(9) {
@@ -132,7 +142,7 @@ fn render_catalog() {
                 2 << 20,
             )
             .ok()?;
-            (ch.len() >= 3).then(|| (s.key(e), ch))
+            (ch.iter().filter(|c| !c.hidden).count() >= 3).then(|| (s.key(e), ch))
         })
         .expect("Run live_gallery to cache a chaptered episode of Acquired.");
     let (key, url, cues) = s
@@ -187,11 +197,17 @@ fn render_catalog() {
     }
     a.choice.quality = crate::offline::Quality::Efficiency;
     render(&mut p, &mut a, Page::Download(key), "compressed");
+    if clips {
+        record::download(&mut p, &mut a, keys[0]);
+    }
     a.lib.current = Some(k);
     let e = a.catalog.episode(k).unwrap();
     a.lib.edit(k).position = e.chapters[2].start + 22000;
     render(&mut p, &mut a, Page::Sheet(Sheet::Chapters), "chapters");
     render(&mut p, &mut a, Page::Player, "longform");
+    if clips {
+        record::chapters(&mut p, &mut a, k);
+    }
     a.lib.current = Some(key);
     a.lib.edit(key).position = cues[7].start.unwrap() + 100;
     a.reading = Some(Reading {

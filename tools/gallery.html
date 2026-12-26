@@ -15,7 +15,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);min-height:100svh;grid-tem
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1440px;width:100%;padding:20px clamp(18px,4vw,70px);margin:auto}
 header{min-height:70px}
 .brand{display:flex;align-items:center;gap:10px;font-size:22px;line-height:1;font-weight:700;letter-spacing:-.85px}
-.brand svg{width:27px;height:27px;fill:var(--accent)}
+.brand img{width:27px;height:27px;fill:var(--accent)}
 nav{overflow-x:auto;display:flex;min-width:0;gap:7px;padding:5px 1px;scrollbar-width:none}
 nav button,.arrows button,.close{flex:none;padding:8px 16px;border-radius:30px;color:#bdbac5;font-weight:500;font-size:14px}
 nav button:hover,.arrows button:hover,.close:hover{background:#333137;color:white}
@@ -26,14 +26,17 @@ nav button[aria-pressed=true]{background:#342b41;color:#e7c8ff}
 figure{width:min(26vw,calc((100svh - 280px)*.46));min-width:180px;max-width:510px;margin:0;container-type:inline-size}
 figure button{padding:0;display:block;width:100%;border-radius:15cqw;transition:transform 200ms ease;cursor:zoom-in}
 figure button:hover{transform:translateY(-4px)}
-.device{width:100%;position:relative;border-radius:13cqw;padding:2.45cqw 2.55cqw 3.6cqw;display:block;background:linear-gradient(147deg,#bbb9b9,#626063 5%,#2e2d31 14%,#777579 36%,#39383a 50%,#8b888c 66%,#252429 93%,#858488 98%);box-shadow:0 1px 0 1px #ffffff45 inset,0 -2px 1px #0009 inset,0 0 0 1px #0b090d,0 1cqw 1.5cqw -1.5cqw #000,0 5.9cqw 9cqw -5.1cqw #0009,0 2.8cqw 4.6cqw -2cqw #0005}
-.device:before{content:"";position:absolute;inset:.62cqw;border-radius:12.6cqw;background:linear-gradient(158deg,#101013,#030303 20%,#070708);box-shadow:inset 0 0 0 .25cqw #111}
-.device:after{content:"";position:absolute;left:39%;right:39%;top:.58cqw;height:.62cqw;background:#030304;border-radius:0 0 .6cqw .6cqw;opacity:.92}
-.glass{display:block;position:relative;overflow:hidden;border-radius:10.73cqw;background:#131416;aspect-ratio:720/1600;box-shadow:0 0 0 .16cqw #111,0 -.25cqw .25cqw #333}
+.device{width:100%;position:relative;border-radius:12.1cqw;padding:5.2cqw 4.75cqw 12.23cqw;display:block;background:linear-gradient(147deg,#b3c5dc,#37476b 6%,#1d294c 12%,#375593 36%,#16274c 50%,#516d9c 66%,#192545 93%,#56678a 98%);box-shadow:0 1px 0 1px #ffffff35 inset,0 -2px 1px #0009 inset,0 0 0 1px #0b090d,0 1cqw 1.5cqw -1.5cqw #000,0 5.9cqw 9cqw -5.1cqw #0009,0 2.8cqw 4.6cqw -2cqw #0005}
+.device:before{content:"";position:absolute;inset:.83cqw;border-radius:11.4cqw;background:linear-gradient(134deg,#141517,#030305 40%,#0b0c0d);box-shadow:inset 0 0 0 .28cqw #363742}
+.device:after{content:"";position:absolute;left:39%;right:39%;top:1.1cqw;height:.68cqw;border-top:.2cqw solid #09090d;background:#18191d;border-radius:0 0 .65cqw .65cqw}
+.rocker,.rocker:after{position:absolute;width:.86cqw;right:-.7cqw;top:48cqw;height:23cqw;background:linear-gradient(to right,#0d172b,#637a9d 60%,#233856);border-radius:0 .7cqw .7cqw 0}
+.rocker:after{content:"";height:15cqw;top:31cqw;right:0}
+.glass{display:block;position:relative;overflow:hidden;border-radius:7.84cqw;background:#131416;aspect-ratio:720/1600;box-shadow:0 0 0 .15cqw #111,0 -.15cqw .25cqw #333}
 .glass img{display:block;width:100%;height:100%;object-fit:contain}
-.camera{position:absolute;left:50%;top:2.05cqw;transform:translateX(-50%);width:4.7cqw;height:4.7cqw;background:radial-gradient(circle at 58% 38%,#26394a 0 4%,#0f1d2b 7%,#060a11 17%,#08080a 24%,black 62%);box-shadow:0 0 .28cqw .12cqw #ffffff20;border-radius:100%}
-.status{position:absolute;display:flex;align-items:center;justify-content:space-between;top:2.64cqw;left:6.1cqw;right:5.9cqw;color:white;font:600 3.35cqw/1 Arial,sans-serif;letter-spacing:-.1cqw}
-.status svg{width:14.4cqw;height:3.5cqw;fill:currentColor}
+.camera{position:absolute;z-index:1;left:50%;top:.63cqw;transform:translateX(-50%);width:4.97cqw;height:4.97cqw;background:radial-gradient(circle at 57% 38%,#475e7a 0 4%,#10243a 7%,#060a11 17%,#08080a 24%,black 62%);box-shadow:0 0 .28cqw .12cqw #04040644;border-radius:100%}
+.status{position:absolute;display:flex;align-items:center;justify-content:space-between;top:0;left:0;right:0;height:4.5%;padding:.24cqw 6.2cqw 0;color:#101014;background:#fff;font:500 3.18cqw/1 Arial,sans-serif;letter-spacing:-.04cqw}
+.battery{font:500 2.58cqw/1 Arial,sans-serif;color:white;display:flex;align-items:center;justify-content:center;border-radius:1cqw;background:linear-gradient(90deg,#111 85%,#aaa 85%);width:6.5cqw;height:3.3cqw;position:relative}
+.battery:after{content:"";position:absolute;right:-.74cqw;top:.82cqw;width:.38cqw;height:1.7cqw;background:#858587;border-radius:0 .3cqw .3cqw 0}
 figcaption{padding-top:21px;color:#d8d4df;text-align:center;font-size:14px;font-weight:500}
 footer{font-size:13px;color:#aba7b5}
 footer p{margin:0}
@@ -46,8 +49,15 @@ dialog img{height:min(91svh,208vw);width:auto;border-radius:28px;display:block}
 .still header,.still footer,.still figcaption{display:none}
 .still main{display:block}
 .still .stage{height:100svh;padding:0;gap:5vw}
-.still figure{width:min(27.95vw,42.7svh);min-width:0;max-width:none}
+.still figure{width:min(27.95vw,41.6svh);min-width:0;max-width:none}
 .still figure button{transition:none;transform:none}
+html.handset,html.handset .stage{background:transparent}
+.handset .stage{gap:0;display:grid;place-items:center}
+.handset figure{width:calc(100vw * .96)}
+.handset figure:not(:first-child){display:none}
+.handset .device{box-shadow:inset 0 1px 0 1px #ffffff35,inset 0 -2px 1px #0009,0 0 0 1px #19203b}
+.handset figure button{cursor:default}
+
 @media(max-width:840px){
  body:not(.still) header{max-width:100vw;flex-wrap:wrap;gap:12px;padding-bottom:11px}
  nav{order:3;width:100%;gap:3px}
@@ -61,26 +71,20 @@ dialog img{height:min(91svh,208vw);width:auto;border-radius:28px;display:block}
 <body>
 <main>
 <header>
-<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="4.8"/><circle cx="20" cy="6.6" r="5.6"/><circle cx="20" cy="33.4" r="5.6"/><circle cx="8.4" cy="13.3" r="5.6"/><circle cx="8.4" cy="26.7" r="5.6"/><circle cx="31.6" cy="13.3" r="5.6"/><circle cx="31.6" cy="26.7" r="5.6"/></svg>FlowerPod</div>
+<div class="brand"><img id="mark" alt="">FlowerPod</div>
 <nav aria-label="Screens"></nav>
 <div class="arrows"><button aria-label="Previous group">←</button><button aria-label="Next group">→</button></div>
 </header>
 <section aria-live="polite" class="stage"></section>
-<footer><p>Native VioletOS views with real feed artwork. Listening positions and phone frames are illustrative. Select a screen to enlarge it.</p><span id="counter"></span></footer>
+<footer><p>Native FlowerPod views in Moto G Play 2024 mockups. Listening positions are illustrative. Select a screen to enlarge it.</p><span id="counter"></span></footer>
 </main>
 <dialog aria-label="Full size screen"><img alt=""><button class="close" aria-label="Close">×</button></dialog>
 <template>
   <figure>
-    <button><span class="device"><span class="glass">
+    <button><span class="device"><span class="rocker"></span><span class="glass">
       <img width="720" height="1600" alt="">
       <span class="camera"></span>
-      <span class="status" aria-hidden="true">9:41<svg viewBox="0 0 60 14">
-        <path d="M0 13V9h2v4zm4 0V7h2v6zm4 0V4h2v9zm4 0V1h2v12z"/>
-        <path d="M18 4Q26-2 34 4L26 13Z"/>
-        <rect x="38" y="2" width="19" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/>
-        <rect x="40" y="4" width="14" height="6" rx="1"/>
-        <rect x="58.4" y="5" width="1.5" height="4" rx=".6"/>
-      </svg></span>
+      <span class="status" aria-hidden="true">9:41<span class="battery">85</span></span>
     </span></span></button>
     <figcaption></figcaption>
   </figure>
@@ -97,7 +101,11 @@ const views=[
 ];
 const one=s=>document.querySelector(s),params=new URLSearchParams(location.search);
 if(params.has('still'))document.body.classList.add('still');
-const base=location.pathname.endsWith('/gallery.html')?'../build/screens/':'preview/';
+const source=location.pathname.endsWith('/gallery.html');
+const base=source?'../build/screens/':'preview/';
+one('#mark').src=source?'../docs/media/flowerpod.svg':'preview/flowerpod.svg';
+if(params.has('handset'))document.documentElement.classList.add('handset');
+
 let active=0;
 views.forEach((v,i)=>{
  const b=document.createElement('button');b.textContent=v[1];b.onclick=()=>show(i);one('nav').append(b);

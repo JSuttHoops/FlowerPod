@@ -4,7 +4,9 @@ FlowerPod uses the [VioletOS Rust SDK](https://github.com/Immortal-Protocols/Vio
 
 [Apple’s Search API](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/Searching.html) provides directory results. Publishers provide the feeds and artwork. The starter list includes [Relay](https://www.relay.fm/), [Acquired](https://www.acquired.fm/), Linux Unplugged, Podcasting 2.0 and NPR. [AntennaPod](https://github.com/AntennaPod/AntennaPod) informed the approach to direct subscriptions and local listening.
 
-The source tree contains show references and a synthetic test tone. Publisher artwork, feed snapshots, transcripts and episodes stay out of Git. The optional local tour includes thumbnails in the resulting executable. Review artwork permissions before distributing a build that includes them.
+The README mockups and GIFs show publisher artwork in FlowerPod. The examples include [Upgrade](https://www.relay.fm/upgrade), other Relay shows and [Acquired](https://www.acquired.fm/). The artwork belongs to the publishers. The phone frame follows the [Moto G Play 2024 hardware guide](https://help.motorola.com/hc/3500/14/pdf/help-moto-g-play-2024-14-na-en-us.pdf#page=10).
+
+The app source includes show references and a synthetic test tone. Standalone cover files, feed snapshots, transcripts and episodes stay out of Git. The optional local tour includes thumbnails in the executable. Review artwork permissions before distributing a build that includes them.
 
 | Component | Libraries |
 | --- | --- |

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-600 -600 1200 1200" role="img" aria-label="FlowerPod">
+  <defs>
+    <g id="petal">
+      <circle cx="0" cy="-374" r="56"/>
+      <circle cx="-63" cy="-278" r="40"/>
+      <circle cx="63" cy="-278" r="40"/>
+      <circle cx="0" cy="-198" r="39"/>
+      <circle cx="-124" cy="-362" r="39"/>
+      <circle cx="124" cy="-362" r="39"/>
+      <circle cx="-87" cy="-444" r="32"/>
+      <circle cx="87" cy="-444" r="32"/>
+      <circle cx="-40" cy="-505" r="26"/>
+      <circle cx="40" cy="-505" r="26"/>
+      <circle cx="0" cy="-560" r="22"/>
+      <circle cx="-138" cy="-279" r="19"/>
+      <circle cx="138" cy="-279" r="19"/>
+      <circle cx="-108" cy="-210" r="20"/>
+      <circle cx="108" cy="-210" r="20"/>
+      <circle cx="-71" cy="-162" r="18"/>
+      <circle cx="71" cy="-162" r="18"/>
+      <circle cx="-39" cy="-122" r="15"/>
+      <circle cx="39" cy="-122" r="15"/>
+    </g>
+  </defs>
+  <use xlink:href="#petal" fill="#b456ff" transform="rotate(0)"/>
+  <use xlink:href="#petal" fill="#d79aff" transform="rotate(72)"/>
+  <use xlink:href="#petal" fill="#c47aff" transform="rotate(144)"/>
+  <use xlink:href="#petal" fill="#8342eb" transform="rotate(216)"/>
+  <use xlink:href="#petal" fill="#9742f7" transform="rotate(288)"/>
+  <path fill="none" stroke="#bf70fc" stroke-width="29" stroke-linecap="round" d="M-103-98A142 142 0 0 0-103 98M-66-63A91 91 0 0 0-66 63M66-63A91 91 0 0 1 66 63M103-98A142 142 0 0 1 103 98"/>
+</svg>

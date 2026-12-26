@@ -6,6 +6,7 @@ The mobile app draws directly into a VioletOS canvas. The same Rust layout and h
 | --- | --- |
 | [App](../src/app.rs) | Navigation, playback decisions, queue, refresh and restoration |
 | [Interface](../src/ui.rs) | Home, show details, player, sheets, transcript, library and settings |
+| [Welcome animation](../src/bloom.rs) | Positions for the six covers, five dotted petals and radio waves, plus the still version for Reduce motion |
 | [Device](../src/device.rs) | VioletOS input, shared keyboard, transitions, lifecycle and presentation |
 | [Workers](../src/jobs.rs) | Feed and metadata requests, cover loading and one download at a time |
 | [Audio](../src/audio.rs) | One active decoder, playback clock, pitch-preserving speed and speaker output |
@@ -34,7 +35,7 @@ There is no live chat, payment flow, publisher login, video player, HLS client, 
 
 The [offline encoder](../src/offline.rs) consumes decoded audio in small batches, writes Ogg Opus pages and checks the output size. It never needs an uncompressed episode on disk. The transfer uses the full source unless the user selects a smaller publisher file. Duration, bitrate and length supplied by publishers can be missing or wrong.
 
-FlowerPod limits network feed reads to 20 MiB, thumbnail and cover memory to a 16 MiB cache target and disk artwork to an 18 MiB cache target. These are cache budgets, not limits on total app memory. Large libraries retain recent and interacted-with episodes in memory. Opening an archive restores its full cached feed. A failed refresh leaves the last valid copy available. Private URLs can appear in the local library and OPML. The app adds no password or encryption layer to OS storage.
+FlowerPod reads up to 20 MiB per feed. The artwork cache targets 16 MiB in memory and 18 MiB on disk. The rest of the app uses additional memory. Large libraries keep recent episodes and those you've used in memory. Opening an archive restores its full cached feed. A failed refresh leaves the last valid copy available. Private URLs can appear in the local library and OPML. The app adds no password or encryption layer to OS storage.
 
 ## Background audio
 
