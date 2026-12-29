@@ -89,6 +89,8 @@ We ran the same Store executable on ARM64 QEMU for [VioletOS v21](https://github
 | Play behind Home, unplug wired headphones, reconnect, resume manually | Passed | Passed |
 | Bluetooth Play, Pause, Next, Previous and connection loss | No system support. Setting hidden | Passed behind Home |
 
+After publishing, we updated v0.1.1 through Store on both builds and played a downloaded episode. On v21 we used **Update** on the listing. In the redesigned Store we used **Information → Version → Update** and matched the verified receipt to the [release checksum](https://github.com/JSuttHoops/FlowerPod/releases/download/v0.1.2/SHA256SUMS).
+
 To repeat the headset test, pause and move forward 30 seconds, then back 15. Repeated Play commands should keep playing. Turn on **Library → Settings → Skip whole episodes** and switch to the second episode and back. Check that the queue returns to its original order. Drop Bluetooth while playing, reconnect and wait before pressing Play. The local speaker should stay silent. We decoded the headset capture to check the episode order and measured zero additional local frames during Bluetooth playback and loss.
 
 On the wired path, the emulator accepted about 0.2 seconds of additional audio after unplugging. This includes jack detection and buffered sound. Real headphones, speaker output and screen-off behavior need handset tests.

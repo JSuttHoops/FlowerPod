@@ -26,7 +26,9 @@ Store on v21 may say “It uses nothing of the phone.” FlowerPod requests netw
 
 On v21, Store shows a dotted arrow until you first open FlowerPod. If you have a free icon slot, FlowerPod adds its [dotted flower](docs/media/flowerpod-dots.svg) to Home and Store automatically. It keeps any icon you drew. To free the slot, turn off **Library → Settings → Flower icon**.
 
-The [latest release](https://github.com/JSuttHoops/FlowerPod/releases/latest) includes the same `flowerpod-aarch64.elf` file and its checksum. Use **Update** in Store for new versions.
+**Updating an existing install?** Tap **Update** on the FlowerPod listing. If the redesigned Store shows **Open** while you're on an older version, scroll to **Information → Version** and tap **Update** under the newest version. You can check your installed version at the bottom of **Library → Settings**.
+
+The [latest release](https://github.com/JSuttHoops/FlowerPod/releases/latest) includes the same `flowerpod-aarch64.elf` file and its checksum.
 
 ## What is VioletOS?
 
