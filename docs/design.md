@@ -9,7 +9,8 @@ The mobile app draws directly into a VioletOS canvas. The same Rust layout and h
 | [Welcome animation](../src/bloom.rs) | Positions for the six covers, five dotted petals and radio waves, plus the still version for Reduce motion |
 | [Device](../src/device.rs) | VioletOS input, shared keyboard, transitions, lifecycle and presentation |
 | [Workers](../src/jobs.rs) | Feed and metadata requests, cover loading and one download at a time |
-| [Audio](../src/audio.rs) | One active decoder, playback clock, pitch-preserving speed and speaker output |
+| [Audio](../src/audio.rs) | One active decoder, playback clock and pitch-preserving speed |
+| [Headset](../src/app/headset.rs) and [output](../src/audio/speaker.rs) | Button actions, route changes, pause and resume |
 | [Storage](../src/storage.rs) | A small library index, separate compressed feed archives, offline files and OPML |
 
 ## What the feed controls
@@ -39,8 +40,16 @@ FlowerPod reads up to 20 MiB per feed. The artwork cache targets 16 MiB in memor
 
 ## Background audio
 
-The [VioletOS lifecycle](https://github.com/Immortal-Protocols/VioletOS/blob/f463ad0a553aa2a6525db57d155348500a086d3d/runtime/open/lifecycle.rs#L1-L38) lets an active audio client keep running behind another app. FlowerPod stops drawing and trims caches when it loses focus. It keeps the audio output open during playback and releases it on pause. It saves progress at pause, on focus loss and about every 15 seconds while playing.
+The [VioletOS lifecycle](https://github.com/Immortal-Protocols/VioletOS/blob/d7a09d8ff56c20ff4ce3fea7d662543e32ea2850/runtime/open/lifecycle.rs) lets an active audio client keep playing behind Home. FlowerPod stops drawing, trims caches and saves its place when it loses focus. It also saves on pause and about every 15 seconds during playback. Terminating the app ends playback. Screen lock, calls and power consumption still need handset tests.
 
-Pressing Home during playback worked in the emulator. Terminating FlowerPod stops the player. Screen lock, calls, headphone removal, competing audio and battery use need handset tests. The [power-management tests](https://github.com/Immortal-Protocols/VioletOS/blob/f463ad0a553aa2a6525db57d155348500a086d3d/runtime/open/tests/powerctl_host.rs#L350-L371) cover an audio client deferring suspend.
+The player limits how much stereo PCM it queues ahead to about 110 ms. That shortens the sound you may hear after unplugging wired headphones. The phone also buffers audio and takes time to detect a change. FlowerPod leaves the shared mix intact so a pause won’t cut off another app.
 
-A future shared OS media-session API could register the current title, artwork, elapsed time and permitted transport actions. The OS would route lock-screen and headset controls to the active player and handle audio focus. FlowerPod would keep ownership of feeds, downloads, credentials and queue state. Resume after process termination would require an OS-owned playback service or an explicit relaunch.
+- **v21** exposes the headphone jack through the system audio status. FlowerPod checks it during playback, more often while headphones are connected. Pausing closes the output.
+- **Newer firmware** sends [media events](https://github.com/Immortal-Protocols/VioletOS/blob/d7a09d8ff56c20ff4ce3fea7d662543e32ea2850/runtime/open/README.md) to a subscribed audio stream. FlowerPod handles these events even with Home in front. A deliberate switch to the phone keeps playing. Losing Bluetooth pauses the decoder and blocks automatic queue advancement. Only a new Play request can acknowledge the latest interruption on the same stream.
+- **While paused**, the decoder waits for Play, seek or cancellation. FlowerPod releases local output. It keeps a Bluetooth subscription for remote Play and any pending interruption. Stopping playback closes the stream.
+
+The headset preference lives in the library. Older libraries default to short skips. In whole-episode mode, Next takes the first queued episode. Previous restores the last episode and puts the interrupted one back at the front of the queue. With no previous episode, it returns to the start. This history holds up to 32 episode IDs for the listening session. Whole-episode buttons leave a paused queue alone.
+
+## Keyboard
+
+The app bundles the [shared Rust keyboard](https://github.com/Immortal-Protocols/VioletOS/blob/d7a09d8ff56c20ff4ce3fea7d662543e32ea2850/apps/lib/violet/src/keyboard.rs) so the updated layout also works on v21. Newer firmware provides [a shared dictionary](https://github.com/Immortal-Protocols/VioletOS/blob/d7a09d8ff56c20ff4ce3fea7d662543e32ea2850/docs/keyboard-words.md). The keyboard still accepts text when the dictionary is unavailable. Word edits use the active search, archive or transcript field. RSS entry uses exact address mode. Directory requests require an explicit search.

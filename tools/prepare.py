@@ -10,7 +10,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 SDK = BUILD / "sdk"
-REF = "f463ad0a553aa2a6525db57d155348500a086d3d"
+REF = "d7a09d8ff56c20ff4ce3fea7d662543e32ea2850"
 SOURCE = "https://github.com/Immortal-Protocols/VioletOS.git"
 FILES = ["apps/lib/violet", "targets/moto-g-pure/credential.rs", "LICENSE"]
 TOOLS = ["tools/relro_seal.rs", "tools/elf_check.py"]

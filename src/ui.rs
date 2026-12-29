@@ -14,6 +14,11 @@ mod library;
 mod player;
 mod quality;
 
+#[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+const KEYBOARD_TOP: i32 = violet::keyboard::TOP;
+#[cfg(not(all(target_os = "linux", target_arch = "aarch64")))]
+const KEYBOARD_TOP: i32 = 1012; // Host preview of the pinned 720 × 1600 keyboard.
+
 /// Pure idle animation. Preserve the controls, glyphs and hit areas below it.
 pub fn orbit_frame(p: &mut Paint, a: &mut App) -> crate::canvas::Rect {
     let area = rect(0, 84, W, 705);
@@ -29,7 +34,7 @@ pub fn draw(p: &mut Paint, a: &mut App) {
     a.art.begin();
     let has_player = a.current().is_some();
     let bottom = if a.keyboard {
-        944
+        KEYBOARD_TOP
     } else if has_player {
         1284
     } else {

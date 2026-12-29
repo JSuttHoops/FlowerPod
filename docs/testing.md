@@ -2,7 +2,7 @@
 
 ## Standalone checkout
 
-Use the Windows toolchain described in the [README](../README.md). The SDK must be prepared before Cargo can resolve its local path. From the FlowerPod checkout run
+Use the Windows toolchain described in the [README](../README.md). Cargo needs the pinned SDK. If you built v0.1.1 here, move the old `build/sdk` directory aside before preparing v0.1.2. From the FlowerPod checkout run
 
 ```powershell
 python tools/prepare.py
@@ -74,9 +74,26 @@ python apps/flowerpod/tools/prepare.py --tour
 .\violet.cmd emulator view
 ```
 
-`app test` reinstalls the app and drives the keyboard and RSS screen. It enters an example address without submitting it. VioletOS may ask for network permission when FlowerPod loads covers or refreshes feeds. For normal use, open **FlowerPod** in the viewer or run `app run flowerpod`. Use `app dev flowerpod` to rebuild and reinstall.
+`app test` installs the local development executable and enters a sample RSS address without submitting it. Use a disposable v21 profile for that command. On the newer guest, install through Store for playback tests. The raw Windows CLI install can run from memory without an audio grant, while [Store packages the ELF with its permissions](https://github.com/Immortal-Protocols/VioletOS/blob/d7a09d8ff56c20ff4ce3fea7d662543e32ea2850/apps/open/store/src/github/single_app.rs).
 
-### Checks completed in the emulator
+VioletOS may ask for network permission when FlowerPod loads covers or refreshes feeds. To launch the installed copy, open **FlowerPod** in the viewer or run `app run flowerpod`.
+
+### FlowerPod v0.1.2
+
+We ran the same Store executable on ARM64 QEMU for [VioletOS v21](https://github.com/Immortal-Protocols/VioletOS/commit/33d6780a8e147039d97d0bb635d439091033dc71) and [main at d7a09d8](https://github.com/Immortal-Protocols/VioletOS/commit/d7a09d8ff56c20ff4ce3fea7d662543e32ea2850). We used three synthetic MP3s with different tones, a simulated wired jack and the [upstream Bluetooth headset](https://github.com/Immortal-Protocols/VioletOS/blob/d7a09d8ff56c20ff4ce3fea7d662543e32ea2850/tools/emulator/headset.py).
+
+| Check | v21 | Newer build |
+| --- | --- | --- |
+| Upgrade from v0.1.1 with a follow, two queued episodes and three downloads | Preserved the library and position | Preserved the library and position |
+| [Search and RSS actions](../test.json), exact URL entry, Reduce motion | Passed | Passed |
+| Play behind Home, unplug wired headphones, reconnect, resume manually | Passed | Passed |
+| Bluetooth Play, Pause, Next, Previous and connection loss | No system support. Setting hidden | Passed behind Home |
+
+To repeat the headset test, pause and move forward 30 seconds, then back 15. Repeated Play commands should keep playing. Turn on **Library → Settings → Skip whole episodes** and switch to the second episode and back. Check that the queue returns to its original order. Drop Bluetooth while playing, reconnect and wait before pressing Play. The local speaker should stay silent. We decoded the headset capture to check the episode order and measured zero additional local frames during Bluetooth playback and loss.
+
+On the wired path, the emulator accepted about 0.2 seconds of additional audio after unplugging. This includes jack detection and buffered sound. Real headphones, speaker output and screen-off behavior need handset tests.
+
+### Earlier emulator checks
 
 - Installed [v0.1.0](https://github.com/JSuttHoops/FlowerPod/releases/tag/v0.1.0) through **Store → FlowerPod → Get** on a blank ARM64 profile. The followed show and queue survived a full reboot. **Last Store install** retained the release tag, source commit and verified SHA-256. A fresh Windows checkout of the tag reproduced the app and notices archive byte for byte.
 - Before release, one profile reported a VioletOS filesystem I/O error and lost the latest follow on reboot. FlowerPod now retries once and lets you tap the warning to retry again. The host tests cover both temporary and persistent write failures.

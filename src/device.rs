@@ -1,7 +1,10 @@
 //! VioletOS presentation, lifecycle and keyboard. Only this module depends
 //! on the real screen and input devices. Background playback has no UI timer.
 use crate::{
-    app::{Action as A, App, Page},
+    app::{
+        headset::{Button, Output},
+        Action as A, App, Page,
+    },
     app_icon,
     gesture::Input,
     paint::Paint,
@@ -36,6 +39,8 @@ impl Tray {
         keys.exact = address;
         if motion {
             keys.show()
+        } else {
+            keys.stand()
         }
         Self {
             keys,
@@ -50,39 +55,24 @@ impl Tray {
                     a.act(A::Submit);
                     break;
                 }
-                Key::Back => a.act(A::Erase),
-                Key::BackWord => {
-                    let count = a
-                        .input()
-                        .chars()
-                        .rev()
-                        .take_while(|c| !c.is_whitespace())
-                        .count()
-                        .max(1);
-                    for _ in 0..count {
-                        a.act(A::Erase)
-                    }
+                Key::Shift | Key::Page(_) | Key::Next | Key::Mod => {
+                    self.keys.press(k, &mut String::new(), 0);
+                    a.dirty = true;
                 }
-                _ => {
-                    let mut addition = String::new();
-                    if self.keys.press(k, &mut addition, 12) {
-                        for c in addition.chars() {
-                            a.act(A::Key(c))
-                        }
-                    }
-                }
+                _ => a.edit_input(|text, max| self.keys.press(k, text, max)),
             }
         }
     }
     fn send(&mut self, e: Event, a: &mut App) -> bool {
         if e.kind == TOUCH_DOWN {
-            self.captured = e.y >= (self.keys.top() * violet::faceplate::SCALE) as i32
+            self.captured = self.keys.reaches_over()
+                || e.y >= (self.keys.top() * violet::faceplate::SCALE) as i32
         }
         if self.captured && matches!(e.kind, TOUCH_DOWN | TOUCH_MOVE | TOUCH_UP) {
             if e.kind == TOUCH_UP {
                 self.captured = false
             }
-            let keys = self.keys.touch(e.kind, e.x, e.y, "");
+            let keys = self.keys.touch(e.kind, e.x, e.y, a.input());
             self.accept(a, keys);
             a.dirty = true;
             return true;
@@ -94,6 +84,35 @@ impl Tray {
         false
     }
 }
+fn audio_status(a: &mut App) {
+    let status = sys("audio");
+    if let Some(output) = Output::from_status(&status) {
+        a.headset.supported = status
+            .split_whitespace()
+            .any(|f| f.starts_with("bluetooth="));
+        a.output_changed(output);
+    }
+}
+
+fn media_event(a: &mut App, e: Event) {
+    a.headset.supported = true;
+    match e.code {
+        MEDIA_PLAY => a.headset_button(Button::Play),
+        MEDIA_PAUSE => a.headset_button(Button::Pause),
+        MEDIA_NEXT => a.headset_button(Button::Next),
+        MEDIA_PREVIOUS => a.headset_button(Button::Previous),
+        MEDIA_LOST => a.output_lost(Some(e.value)),
+        MEDIA_OUTPUT => match e.value {
+            0 => a.output_changed(Output::Speaker),
+            1 => a.output_changed(Output::Wired),
+            2 => a.output_changed(Output::Bluetooth),
+            _ => {}
+        },
+        // The system mixer handles volume for every output.
+        _ => {}
+    }
+}
+
 pub fn run() -> io::Result<()> {
     let mut screen = Screen::open()?;
     let events = violet::events()?;
@@ -115,14 +134,20 @@ pub fn run() -> io::Result<()> {
     let mut animate = false;
     let mut was_playing = false;
     let mut refresh_icon = false;
+    let mut next_jack_check = 0;
+    audio_status(&mut a);
     loop {
         let ts = clock.elapsed().as_millis() as u64;
-        a.tick(ts);
+        a.now = ts;
         if active {
             gesture.step(&mut a)
         }
         while let Some(e) = input.take().or_else(|| events.try_recv().ok()) {
             if e.kind == LIFECYCLE {
+                if violet::frame::refresh_appearance(&e) {
+                    tray = None;
+                    a.dirty = true;
+                }
                 match e.value {
                     FOCUS_GAINED => {
                         active = true;
@@ -137,13 +162,13 @@ pub fn run() -> io::Result<()> {
                         }
                         active = false;
                         a.preview_position = None;
-                        a.keyboard = false;
+                        // Recreate the tray for the same field on return, including
+                        // when a permission prompt briefly takes focus.
                         tray = None;
                         slide = None;
                         a.shrink(true);
                         p.trim();
                         gesture.cancel(&mut p);
-                        // Leave the /dev/violet/audio stream open only while it plays.
                     }
                     LOW_MEMORY => {
                         a.shrink(true);
@@ -153,6 +178,18 @@ pub fn run() -> io::Result<()> {
                     }
                     _ => {}
                 }
+                continue;
+            }
+            // Headset controls target the subscribed player even behind Home.
+            if e.kind == MEDIA {
+                if e.code == MEDIA_LOST {
+                    gesture.cancel(&mut p);
+                }
+                media_event(&mut a, e);
+                continue;
+            }
+            if e.kind == JACK {
+                audio_status(&mut a);
                 continue;
             }
             if !active {
@@ -192,8 +229,26 @@ pub fn run() -> io::Result<()> {
             );
             refresh_icon = false;
         }
+        // v21 has no media events. It does expose the jack through "audio".
+        // Reuse the playback clock and do no polling while paused or idle.
+        if a.playing() && (!was_playing || (!a.headset.supported && ts >= next_jack_check)) {
+            if !was_playing {
+                // A selection made while paused isn't an interruption.
+                a.headset.output = None;
+            }
+            audio_status(&mut a);
+            next_jack_check = ts
+                + if a.headset.output == Some(Output::Wired) {
+                    100
+                } else {
+                    850
+                };
+        }
+        // Handle a pending loss or Pause before advancing a finished track.
+        a.tick(ts);
         let orbit = active && a.animate_welcome();
         let mut moving = false;
+        let mut keyboard_due = None;
         if active {
             if previous != a.page() {
                 if a.page() == Page::Search {
@@ -223,10 +278,12 @@ pub fn run() -> io::Result<()> {
                     Tray::new(a.page() == Page::SearchFeed, !a.lib.reduced_motion)
                 });
                 let now = Instant::now();
+                t.keys.sees(a.input(), None);
                 let (keys, changed) = t.keys.tick_at(now);
                 t.accept(&mut a, keys);
                 t.keys.advance(now);
-                moving = t.keys.moving() || t.keys.next_tick().is_some();
+                moving = t.keys.moving();
+                keyboard_due = t.keys.next_tick();
                 a.dirty |= changed;
             } else {
                 tray = None;
@@ -259,9 +316,13 @@ pub fn run() -> io::Result<()> {
         }
         if a.playing() != was_playing {
             was_playing = a.playing();
-            if !was_playing {
-                violet::log("FlowerPod playback stopped")
-            }
+            violet::log(if was_playing {
+                "FlowerPod playback started"
+            } else if a.headset.interrupted() {
+                "FlowerPod output lost, playback paused"
+            } else {
+                "FlowerPod playback stopped"
+            });
         }
         animate = moving;
         let busy = a.startup_pending()
@@ -281,7 +342,18 @@ pub fn run() -> io::Result<()> {
         } else {
             420
         };
-        input = match events.recv_timeout(Duration::from_millis(ms)) {
+        let mut wait = Duration::from_millis(ms);
+        if let Some(due) = keyboard_due {
+            wait = wait.min(
+                due.saturating_duration_since(Instant::now())
+                    .max(Duration::from_millis(2)),
+            );
+        }
+        if a.playing() && !a.headset.supported {
+            let left = next_jack_check.saturating_sub(clock.elapsed().as_millis() as u64);
+            wait = wait.min(Duration::from_millis(left.max(1)));
+        }
+        input = match events.recv_timeout(wait) {
             Ok(e) => Some(e),
             Err(RecvTimeoutError::Timeout) => None,
             Err(RecvTimeoutError::Disconnected) => {

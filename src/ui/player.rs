@@ -102,6 +102,8 @@ pub fn draw(p: &mut Paint, a: &mut App) {
             let s = p.fit(error, 625, 25, MED);
             p.center(&s, 360, 1190, 25, MED, WARN)
         }
+    } else if a.headset.interrupted() {
+        p.center("Press Play to resume", 360, 1160, 23, MED, SOFT)
     } else if a.buffering() {
         p.center("Buffering…", 360, 1160, 25, MED, SOFT)
     } else if let Some(timer) = a.timer {
@@ -518,7 +520,7 @@ fn reader(p: &mut Paint, a: &mut App, k: Key) {
     let top = if r.find { 624 } else { 516 };
     let synced = r.cues.iter().any(|q| q.start.is_some());
     let bottom = if a.keyboard {
-        940
+        KEYBOARD_TOP
     } else if synced {
         1362
     } else {

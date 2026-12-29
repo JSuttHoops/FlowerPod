@@ -307,6 +307,21 @@ pub fn draw(p: &mut Paint, a: &mut App, bottom: i32) {
                 &speed(a.lib.speed),
                 A::Go(P::Speed),
             );
+            if a.headset.supported {
+                let episodes = a.lib.headset_episodes;
+                p.icon(I::Headphones, 65, y + 61, 38, LILAC);
+                p.label("Skip whole episodes", 112, y + 52, 456, 31, MED, INK);
+                let detail = if episodes {
+                    "Headset · Next and previous"
+                } else {
+                    "Headset · Forward 30 s, back 15 s"
+                };
+                p.label(detail, 112, y + 90, 456, 24, REG, DIM);
+                switch(p, y + 61, episodes);
+                p.hit(rect(22, y, 674, 122), A::Toggle(Flag::Headset));
+                p.rule(112, y + 121);
+                y += 122;
+            }
             y = row(
                 p,
                 y,

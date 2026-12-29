@@ -104,7 +104,13 @@ impl App {
             self.notice("No supported audio for this episode.");
             return;
         };
+        if !self.allow_play() {
+            return;
+        }
         self.remember();
+        if let Some(from) = self.lib.current {
+            self.headset.changed_episode(from, k);
+        }
         self.excerpt = None;
         let duration = self.catalog.episode(k).unwrap().duration;
         let h = self.lib.edit(k);
@@ -172,22 +178,54 @@ impl App {
             c.until(end.into_iter().chain(self.excerpt).min())
         }
     }
+    fn allow_play(&mut self) -> bool {
+        if !self
+            .headset
+            .allow_play(|token| self.player.acknowledge(token))
+        {
+            self.notice("Audio output changed. Press Play to retry.");
+            return false;
+        }
+        if self.toast == headset::PAUSED {
+            self.toast.clear();
+        }
+        true
+    }
+    // A button with an explicit state must never toggle back on a repeat,
+    // even when a sleep timer stops the decoder at the same time.
+    pub(super) fn pause(&mut self) -> bool {
+        let Some(c) = &self.player.ctrl else {
+            return false;
+        };
+        if c.paused.swap(true, Relaxed) {
+            return false;
+        }
+        self.remember();
+        self.flush();
+        self.dirty = true;
+        true
+    }
+    pub(super) fn resume(&mut self) {
+        let Some(c) = self.player.ctrl.clone() else {
+            return;
+        };
+        if c.paused.load(Relaxed) && c.phase.load(Relaxed) < audio::ENDED && self.allow_play() {
+            c.resume();
+            self.dirty = true;
+        }
+    }
     pub(super) fn toggle_play(&mut self) {
-        let Some(k) = self.lib.current else { return };
-        if let Some(c) = self
+        if self.playing() {
+            self.pause();
+        } else if self
             .player
             .ctrl
             .as_ref()
-            .filter(|c| c.phase.load(Relaxed) < audio::ENDED)
+            .is_some_and(|c| c.phase.load(Relaxed) < audio::ENDED)
         {
-            let pause = !c.paused.load(Relaxed);
-            c.paused.store(pause, Relaxed);
-            if pause {
-                self.remember();
-                self.flush()
-            }
-        } else {
-            self.play(k, self.lib.resume(k), false)
+            self.resume();
+        } else if let Some(k) = self.lib.current {
+            self.play(k, self.lib.resume(k), false);
         }
     }
     pub(super) fn poll_audio(&mut self) {
@@ -229,21 +267,23 @@ impl App {
         }
         match c.phase.load(Relaxed) {
             audio::ENDED => {
-                self.player.stop();
                 let record = self.lib.edit(k);
                 record.played = true;
                 record.position = 0;
                 record.heard = now();
                 self.lib.current = None;
-                let stop =
-                    c.paused.load(Relaxed) || matches!(self.timer, Some(Snooze::Boundary(_)));
+                let stop = c.paused.load(Relaxed)
+                    || self.headset.interrupted()
+                    || matches!(self.timer, Some(Snooze::Boundary(_)));
                 if let Some(&next) = self.lib.queue.first().filter(|_| !stop) {
                     if self.media(next).is_some() {
+                        self.headset.changed_episode(k, next);
                         self.play(next, self.lib.resume(next), false);
                         self.dirty = true;
                         return;
                     }
                 }
+                self.stop_playback();
                 self.timer = None;
                 if matches!(
                     self.page(),
@@ -257,13 +297,17 @@ impl App {
             audio::ERROR => {
                 let err = c.error.lock().unwrap().clone();
                 self.remember();
-                self.player.stop();
+                self.stop_playback();
                 self.flush();
                 self.failed_audio = Some((err.clone(), !c.can_seek.load(Relaxed) && pos > 0));
                 self.notice(err);
             }
             _ => {
-                if c.playing() {
+                if c.paused.load(Relaxed) && !self.headset.needs_controls() {
+                    // An open audio descriptor keeps a background app running.
+                    // Local Play reopens it on the next PCM write.
+                    self.player.release_output();
+                } else if c.playing() {
                     self.dirty = true;
                     if self.now.saturating_sub(self.last_save) >= 15000 {
                         self.remember();

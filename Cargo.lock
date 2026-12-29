@@ -226,10 +226,11 @@ dependencies = [
 
 [[package]]
 name = "flowerpod"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.22.1",
  "chrono",
+ "flowerpod-canvas",
  "fontdue",
  "gif",
  "html-escape",
@@ -250,6 +251,10 @@ dependencies = [
  "url",
  "violet",
 ]
+
+[[package]]
+name = "flowerpod-canvas"
+version = "0.1.0"
 
 [[package]]
 name = "foldhash"

@@ -14,13 +14,10 @@ mod storage;
 mod stretch;
 mod timeline;
 mod verification;
+#[cfg(not(all(target_os = "linux", target_arch = "aarch64")))]
+use flowerpod_canvas::canvas;
 #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
 use violet::canvas;
-#[cfg(not(all(target_os="linux",target_arch="aarch64")))]
-#[allow(clippy::all)]
-#[rustfmt::skip]
-#[path="../build/sdk/apps/lib/violet/src/canvas.rs"]
-mod canvas;
 mod app;
 mod app_icon;
 mod art;

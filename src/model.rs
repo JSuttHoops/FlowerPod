@@ -265,6 +265,7 @@ pub struct Library {
     pub reduced_motion: bool,
     pub refresh: bool,
     pub chapter_art: bool,
+    pub headset_episodes: bool,
     pub hide_played: bool,
     pub by_date: bool,
 }
@@ -284,6 +285,7 @@ impl Default for Library {
             reduced_motion: false,
             refresh: true,
             chapter_art: true,
+            headset_episodes: false,
             hide_played: false,
             by_date: true,
         }

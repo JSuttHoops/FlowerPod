@@ -2,7 +2,7 @@
 
 FlowerPod’s own code is [MIT licensed](LICENSE). Publisher artwork and third-party components keep their own licenses and copyrights.
 
-FlowerPod uses the [VioletOS Rust SDK](https://github.com/Immortal-Protocols/VioletOS/tree/f463ad0a553aa2a6525db57d155348500a086d3d/apps/lib/violet), its shared keyboard, canvas, linker helper and ELF checks. See the [VioletOS license](vendor/VioletOS-LICENSE). The UI uses subsets of [Inter](https://github.com/rsms/inter), distributed under the [SIL Open Font License](vendor/Inter-OFL.txt).
+FlowerPod uses the [VioletOS Rust SDK](https://github.com/Immortal-Protocols/VioletOS/tree/d7a09d8ff56c20ff4ce3fea7d662543e32ea2850/apps/lib/violet), its shared keyboard, canvas, linker helper and ELF checks. See the [VioletOS license](vendor/VioletOS-LICENSE). The UI uses subsets of [Inter](https://github.com/rsms/inter), distributed under the [SIL Open Font License](vendor/Inter-OFL.txt).
 
 [Apple’s Search API](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/Searching.html) provides directory results. Publishers provide the feeds and artwork. The starter list includes [Relay](https://www.relay.fm/), [Acquired](https://www.acquired.fm/), Linux Unplugged, Podcasting 2.0 and NPR. [AntennaPod](https://github.com/AntennaPod/AntennaPod) informed the approach to direct subscriptions and local listening.
 

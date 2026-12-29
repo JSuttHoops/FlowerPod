@@ -18,6 +18,7 @@ use std::{
     },
 };
 mod control;
+pub mod headset;
 mod playback;
 pub const TOPICS: &[&str] = &[
     "Tech",
@@ -87,6 +88,7 @@ pub enum Collection {
 pub enum Flag {
     Refresh,
     Motion,
+    Headset,
     Art,
     Played,
     Sort,
@@ -216,6 +218,7 @@ pub struct App {
     pub keyboard: bool,
     pub archive: Archive,
     pub player: Player,
+    pub headset: headset::Headset,
     pub reading: Option<Reading>,
     pub timer: Option<Snooze>,
     pub excerpt: Option<u64>,
@@ -293,6 +296,7 @@ impl App {
             art: Art::default(),
             tasks: jobs,
             player: Player::new()?,
+            headset: headset::Headset::default(),
             nav: Nav {
                 page,
                 ..Default::default()

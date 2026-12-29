@@ -1,6 +1,27 @@
 use super::*;
 use crate::net;
 impl App {
+    /// The system keyboard can replace a whole word, including its trailing
+    /// space. Apply that edit to the actual field in a single operation.
+    pub fn edit_input(&mut self, edit: impl FnOnce(&mut String, usize) -> bool) {
+        let limit = if self.page() == Page::SearchFeed {
+            4096
+        } else {
+            320
+        };
+        if self.blocked || !edit(self.input_mut(), limit) {
+            return;
+        }
+        if matches!(self.page(), Page::Search | Page::SearchFeed) {
+            self.search.error.clear();
+            self.search.submitted.clear();
+            self.search.results.clear();
+            self.search.busy = false;
+        }
+        self.nav.y = 0;
+        self.last_input = self.now;
+        self.dirty = true;
+    }
     fn add(&mut self, p: Listing) {
         let k = p.id();
         let info = self
@@ -187,6 +208,7 @@ impl App {
                 match flag {
                     Flag::Refresh => self.lib.refresh = !self.lib.refresh,
                     Flag::Motion => self.lib.reduced_motion = !self.lib.reduced_motion,
+                    Flag::Headset => self.lib.headset_episodes = !self.lib.headset_episodes,
                     Flag::Art => self.lib.chapter_art = !self.lib.chapter_art,
                     Flag::Auto(id) => {
                         if !self.lib.auto_queue.remove(&id) {
@@ -214,13 +236,7 @@ impl App {
             }
             Search => self.enter(Page::Search),
             Focus => self.keyboard = true,
-            Erase | Clear | Key(_) => {
-                let limit = if self.page() == Page::SearchFeed {
-                    4096
-                } else {
-                    320
-                };
-                let input = self.input_mut();
+            Erase | Clear | Key(_) => self.edit_input(|input, limit| {
                 match a {
                     Erase => {
                         input.pop();
@@ -229,16 +245,10 @@ impl App {
                     Key(c) if input.len() + c.len_utf8() <= limit && !c.is_control() => {
                         input.push(c)
                     }
-                    _ => {}
+                    _ => return false,
                 }
-                if matches!(self.page(), Page::Search | Page::SearchFeed) {
-                    self.search.error.clear();
-                    self.search.submitted.clear();
-                    self.search.results.clear();
-                    self.search.busy = false;
-                }
-                self.nav.y = 0;
-            }
+                true
+            }),
             Submit => self.submit(),
             OpenLink(s) => {
                 self.link = s;
@@ -248,8 +258,10 @@ impl App {
             Play(k) => self.play(k, self.lib.resume(k), true),
             Excerpt(k, t, end) => {
                 self.play(k, t, true);
-                self.excerpt = Some(end);
-                self.arm_timer();
+                if self.lib.current == Some(k) && self.playing() {
+                    self.excerpt = Some(end);
+                    self.arm_timer();
+                }
             }
             PlayAt(k, t) => {
                 if self.lib.current == Some(k) && self.player.ctrl.is_some() {
@@ -351,7 +363,7 @@ impl App {
                 if played {
                     self.lib.queue.retain(|q| *q != k);
                     if self.lib.current == Some(k) {
-                        self.player.stop();
+                        self.stop_playback();
                         self.lib.current = Option::None;
                         self.timer = Option::None;
                         self.tab(Page::Home)
@@ -558,7 +570,7 @@ impl App {
     pub(super) fn use_new_file(&mut self, k: Key) {
         if self.lib.current == Some(k) && !self.playing() {
             self.remember();
-            self.player.stop();
+            self.stop_playback();
             self.failed_audio = None;
         }
     }

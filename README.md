@@ -6,15 +6,25 @@ FlowerPod is a podcast player for VioletOS, written in Rust. Follow shows, build
 
 *The Rust app rendered these screens with real podcast artwork and example listening positions. We've tested FlowerPod in the ARM64 VioletOS emulator on Windows. Sound quality, screen lock and battery use still need handset tests.*
 
+## What’s new in [v0.1.2](https://github.com/JSuttHoops/FlowerPod/releases/tag/v0.1.2)
+
+**Already on VioletOS v21?** In Store, tap the FlowerPod listing to open its details, then tap **Update**. You can keep your firmware, subscriptions, queue and downloads. The same ARM64 app also works with the [newer VioletOS build we tested](https://github.com/Immortal-Protocols/VioletOS/commit/d7a09d8ff56c20ff4ce3fea7d662543e32ea2850).
+
+- **On both versions**, unplugging wired headphones pauses playback and saves your place. Plugging them back in keeps the episode paused until you press Play. You may hear a fraction of a second of buffered audio after unplugging.
+- **On both versions**, the updated VioletOS keyboard works in search, show archives and transcripts. Word suggestions depend on the phone’s dictionary and keyboard language. RSS entry keeps the address as you type it. **Reduce motion** opens the keyboard without a slide.
+- **On builds with Bluetooth media controls**, start an episode in FlowerPod and use your headset to play, pause, skip forward 30 seconds or go back 15 seconds, even from Home. Turn on **Library → Settings → Skip whole episodes** to move through the queue instead. A dropped Bluetooth connection pauses playback. Press Play when you’re ready to resume.
+
+VioletOS v21 lacks the Bluetooth controls, so FlowerPod hides that setting. [See what we tested on each version.](docs/testing.md#flowerpod-v012)
+
 ## Install from Violet Store
 
 1. Open **Store** on an ARM64 Violet Phone and search for **FlowerPod**.
-2. Select **FlowerPod by JSuttHoops** and tap **Get**. If the search comes up empty, choose **Add an app** and enter `github.com/JSuttHoops/FlowerPod`.
-3. Open FlowerPod and allow internet access to load cover art, search, refresh feeds and stream episodes.
+2. Select **FlowerPod by JSuttHoops**. Tap **Get** on v21 or **Install** in the redesigned Store. If the search comes up empty, use **+** or **Add an app** and enter `github.com/JSuttHoops/FlowerPod`.
+3. Open FlowerPod and allow internet and audio access when prompted. FlowerPod uses the network for covers, searches, feeds and streaming.
 
-FlowerPod [uses the network and audio output](manifest.txt), even if Store displays “It uses nothing of the phone.”
+Store on v21 may say “It uses nothing of the phone.” FlowerPod requests network and audio output as listed in its [manifest](manifest.txt).
 
-Store shows a dotted arrow until you first open FlowerPod. If you have a free icon slot, FlowerPod adds its [dotted flower](docs/media/flowerpod-dots.svg) to Home and Store automatically. It keeps any icon you drew. To free the slot, turn off **Library → Settings → Flower icon**.
+On v21, Store shows a dotted arrow until you first open FlowerPod. If you have a free icon slot, FlowerPod adds its [dotted flower](docs/media/flowerpod-dots.svg) to Home and Store automatically. It keeps any icon you drew. To free the slot, turn off **Library → Settings → Flower icon**.
 
 The [latest release](https://github.com/JSuttHoops/FlowerPod/releases/latest) includes the same `flowerpod-aarch64.elf` file and its checksum. Use **Update** in Store for new versions.
 
@@ -68,7 +78,7 @@ rustup target add aarch64-unknown-linux-musl
 python tools/build.py --store
 ```
 
-The script prepares the [pinned VioletOS SDK](https://github.com/Immortal-Protocols/VioletOS/tree/f463ad0a553aa2a6525db57d155348500a086d3d), installs Zig in the local build directory and checks the ARM64 executable at **`build/release/flowerpod-aarch64.elf`**.
+The script prepares the [pinned VioletOS SDK](https://github.com/Immortal-Protocols/VioletOS/tree/d7a09d8ff56c20ff4ce3fea7d662543e32ea2850), installs Zig in the local build directory and checks the ARM64 executable at **`build/release/flowerpod-aarch64.elf`**.
 
 For a personal build with cached covers, replace `--store` with `--tour`. That build writes `build/flowerpod`. To use a matching local VioletOS checkout, set `VIOLETOS_SRC` to its directory.
 

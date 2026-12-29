@@ -6,6 +6,8 @@ use crate::{
     storage::Store,
 };
 use std::fs;
+mod headset;
+mod keyboard;
 fn store(name: &str) -> Store {
     let run = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

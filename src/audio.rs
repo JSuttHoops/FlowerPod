@@ -8,11 +8,11 @@ use crate::{
 };
 use std::{
     fs::File,
-    io::{self, Write},
+    io,
     path::PathBuf,
     sync::{
         atomic::{AtomicBool, AtomicU16, AtomicU64, AtomicU8, Ordering::Relaxed},
-        mpsc, Arc, Mutex,
+        mpsc, Arc, Mutex, OnceLock,
     },
     thread,
     time::Duration,
@@ -49,6 +49,7 @@ pub struct Control {
     pub error: Mutex<String>,
     pub chapters: Mutex<Option<Vec<Chapter>>>,
     seek: AtomicU64,
+    sleeping: OnceLock<thread::Thread>,
     pub can_seek: AtomicBool,
     pub stop_at: AtomicU64,
 }
@@ -63,6 +64,7 @@ impl Control {
             phase: AtomicU8::new(BUFFERING),
             error: Mutex::default(),
             chapters: Mutex::default(),
+            sleeping: OnceLock::new(),
             seek: AtomicU64::new(if t.position > 0 { t.position } else { NONE }),
             can_seek: AtomicBool::new(true),
             stop_at: AtomicU64::new(NONE),
@@ -70,7 +72,24 @@ impl Control {
     }
     pub fn seek(&self, pos: u64) {
         self.position.store(pos, Relaxed);
-        self.seek.store(pos, Relaxed)
+        self.seek.store(pos, Relaxed);
+        self.wake();
+    }
+    pub fn resume(&self) {
+        self.paused.store(false, Relaxed);
+        self.wake();
+    }
+    fn wake(&self) {
+        if let Some(worker) = self.sleeping.get() {
+            worker.unpark();
+        }
+    }
+    fn wait_for_play(&self) {
+        // Register first, then recheck in case Play arrived during release.
+        self.sleeping.get_or_init(thread::current);
+        while self.paused.load(Relaxed) && !self.cancel() && self.seek.load(Relaxed) == NONE {
+            thread::park_timeout(Duration::from_secs(1));
+        }
     }
     pub fn playing(&self) -> bool {
         !self.paused.load(Relaxed) && self.phase.load(Relaxed) < ENDED
@@ -82,13 +101,19 @@ impl Control {
         self.stop.load(Relaxed)
     }
 }
+mod speaker;
+use speaker::Speaker;
+
 pub struct Player {
+    speaker: Arc<Mutex<Speaker>>,
     tx: mpsc::Sender<(Track, Arc<Control>)>,
     pub ctrl: Option<Arc<Control>>,
 }
 impl Player {
     pub fn new() -> io::Result<Self> {
         let (tx, rx) = mpsc::channel::<(Track, Arc<Control>)>();
+        let speaker = Arc::new(Mutex::new(Speaker::default()));
+        let sink = speaker.clone();
         thread::Builder::new()
             .name("audio".into())
             .stack_size(2 << 20)
@@ -97,7 +122,7 @@ impl Player {
                     if ctl.cancel() {
                         continue;
                     }
-                    let result = play(&t, &ctl);
+                    let result = play(&t, &ctl, &sink);
                     if ctl.cancel() {
                         continue;
                     }
@@ -110,19 +135,35 @@ impl Player {
                     }
                 }
             })?;
-        Ok(Self { tx, ctrl: None })
+        Ok(Self {
+            tx,
+            ctrl: None,
+            speaker,
+        })
+    }
+    pub fn acknowledge(&self, token: i32) -> bool {
+        self.speaker.lock().unwrap().acknowledge(token)
     }
     pub fn start(&mut self, track: Track) {
-        self.stop();
+        // The subscription belongs to the listening session, across queue transitions.
+        self.cancel();
         let ctl = Arc::new(Control::new(&track));
         if self.tx.send((track, ctl.clone())).is_err() {
             ctl.phase.store(ERROR, Relaxed)
         }
         self.ctrl = Some(ctl);
     }
+    pub fn release_output(&self) {
+        self.speaker.lock().unwrap().close();
+    }
     pub fn stop(&mut self) {
+        self.cancel();
+        self.release_output();
+    }
+    fn cancel(&mut self) {
         if let Some(c) = self.ctrl.take() {
-            c.stop.store(true, Relaxed)
+            c.stop.store(true, Relaxed);
+            c.wake();
         }
     }
 }
@@ -131,7 +172,9 @@ impl Drop for Player {
         self.stop()
     }
 }
-fn play(t: &Track, c: &Control) -> io::Result<()> {
+fn play(t: &Track, c: &Control, speaker: &Mutex<Speaker>) -> io::Result<()> {
+    let mut output = speaker::Sink::new(speaker, c);
+    output.connect()?;
     let stream: Box<dyn MediaSource> = match &t.local {
         Some(p) => Box::new(File::open(p)?),
         None => Box::new(Remote::new(&t.url, c.stop.clone())?),
@@ -142,38 +185,12 @@ fn play(t: &Track, c: &Control) -> io::Result<()> {
     } else {
         "FlowerPod streaming audio"
     });
-    let mut output = Speaker::default();
     decode(stream, &t.url, c, &mut output)
 }
 pub(crate) trait Output {
     fn release(&mut self);
     fn write(&mut self, data: &[u8]) -> io::Result<usize>;
 }
-#[derive(Default)]
-struct Speaker(Option<File>);
-impl Output for Speaker {
-    fn release(&mut self) {
-        self.0 = None
-    }
-    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
-        if self.0.is_none() {
-            #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
-            {
-                use std::os::unix::fs::OpenOptionsExt;
-                self.0 = Some(
-                    File::options()
-                        .write(true)
-                        .custom_flags(libc::O_NONBLOCK)
-                        .open("/dev/violet/audio")?,
-                );
-            }
-            #[cfg(not(all(target_os = "linux", target_arch = "aarch64")))]
-            return Err(io::Error::other("No VioletOS audio device."));
-        }
-        self.0.as_mut().unwrap().write(data)
-    }
-}
-
 fn write_pcm(
     c: &Control,
     out: &mut impl Output,
@@ -188,7 +205,7 @@ fn write_pcm(
         }
         if c.paused.load(Relaxed) {
             out.release();
-            thread::sleep(Duration::from_millis(70));
+            c.wait_for_play();
             continue;
         }
         match out.write(&bytes[done..]) {
@@ -442,7 +459,7 @@ fn decode(
         }
         if c.paused.load(Relaxed) {
             out.release();
-            thread::sleep(Duration::from_millis(70));
+            c.wait_for_play();
             continue;
         }
         let packet = match format.next_packet() {
@@ -555,7 +572,7 @@ mod tests {
             s.spawn(|| {
                 thread::sleep(Duration::from_millis(40));
                 c.seek(5000);
-                c.paused.store(false, Relaxed)
+                c.resume()
             });
             write_pcm(&c, &mut p, &[1; 8192], 0, 100).unwrap();
         });

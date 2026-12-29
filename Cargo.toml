@@ -1,6 +1,6 @@
 [package]
 name = "flowerpod"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 publish = false
 description = "A native podcast player for VioletOS"
@@ -35,6 +35,9 @@ ogg = "0.9.2"
 [target.'cfg(all(target_os="linux",target_arch="aarch64"))'.dependencies]
 violet = { path = "build/sdk/apps/lib/violet", default-features = false, features = ["image-fonts"] }
 libc = "0.2"
+
+[target.'cfg(not(all(target_os="linux",target_arch="aarch64")))'.dependencies]
+flowerpod-canvas = { path = "src/host-canvas" }
 
 [profile.release]
 panic = "abort"
